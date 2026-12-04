@@ -160,6 +160,15 @@ a.btn.fb2{border-color:var(--red);color:var(--red)}
 .set label{display:grid;gap:6px;font-weight:700;font-size:15px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button.on{background:var(--ai);color:var(--paper);border-color:var(--ai)}
+.login{max-width:420px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 4px 20px;display:grid;gap:14px;text-align:center}
+.login h1{font-size:34px;font-weight:800;color:var(--ai)}
+.login p{margin:0;color:var(--mute)}
+.hanko2{width:92px;height:92px;margin:0 auto 4px;border-radius:50%;border:4px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:46px;transform:rotate(-8deg)}
+.login button{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;min-height:54px;font-size:16px}
+.lg-ms{background:var(--aiBg);color:#fff;border-color:var(--aiBg)}
+.lmsg{min-height:1.5em;color:var(--bad)!important;font-weight:700}
+.acct{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.acct small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .modal{position:fixed;inset:0;background:rgba(10,12,30,.5);display:grid;place-items:center;z-index:20;padding:20px}
 .modal .card{max-width:420px;width:100%}
 </style>
@@ -626,7 +635,8 @@ const st=Object.assign({exam:'2026-12-22',mode:'both',rate:0.85,voice:''},store.
 const S=store.get('srs',{});   // klucz -> siła 0..5
 const ACC=store.get('acc',{}); // kategoria -> {e,n}
 const DAYS=store.get('days',[]);
-const saveAll=()=>{store.set('set',st);store.set('srs',S);store.set('acc',ACC);store.set('days',DAYS)};
+let onSave=null,lastSetSig=JSON.stringify([st.exam,st.mode,st.rate]);
+const saveAll=()=>{const sig=JSON.stringify([st.exam,st.mode,st.rate]);if(sig!==lastSetSig){st.t=Date.now();lastSetSig=sig}store.set('set',st);store.set('srs',S);store.set('acc',ACC);store.set('days',DAYS);if(onSave)onSave()};
 
 /* ===== narzędzia ===== */
 const R=a=>a[Math.floor(Math.random()*a.length)];
@@ -776,6 +786,35 @@ if(typeof document==='undefined'){globalThis.__T={G,GENS,EXAM,sent,variant,TK,V,
 else{
 /* ================= UI ================= */
 const app=document.getElementById('app');
+/* ===== logowanie PJATK (Firebase) ===== */
+const FIREBASE_CONFIG={apiKey:'AIzaSyDkBxVQ4D_5IXKywEW27iBRgfMOSHelcKI',authDomain:'nihongo-sprint.firebaseapp.com',projectId:'nihongo-sprint',storageBucket:'nihongo-sprint.firebasestorage.app',messagingSenderId:'186317673070',appId:'1:186317673070:web:1dbf201493a0b901f50c7f'}; // null = bez logowania
+const LOGIN_MS=false; // true po skonfigurowaniu dostawcy Microsoft w Firebase (patrz README)
+const ALLOWED_DOMAIN='pjwstk.edu.pl';
+let FB=null,user=null,pushT=null,syncMsg='',loginErr='';
+const mailOf=u=>(u&&(u.email||(u.providerData||[]).map(p=>p.email).find(Boolean)))||'';
+const okDomain=e=>!!e&&e.toLowerCase().endsWith('@'+ALLOWED_DOMAIN);
+async function fbInit(){const b='https://www.gstatic.com/firebasejs/10.14.1/';const [ap,au,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);const a=ap.initializeApp(FIREBASE_CONFIG);FB={A:au,F:fs,auth:au.getAuth(a),db:fs.getFirestore(a)}}
+const uref=()=>FB.F.doc(FB.db,'users',user.uid);
+function mergeRemote(r){if(!r)return;for(const k in r.srs||{})S[k]=Math.max(S[k]||0,r.srs[k]);for(const c in r.acc||{})if(!ACC[c]||r.acc[c].n>ACC[c].n)ACC[c]=r.acc[c];for(const d of r.days||[])if(!DAYS.includes(d))DAYS.push(d);DAYS.sort();if(DAYS.length>120)DAYS.splice(0,DAYS.length-120);
+ if(r.set&&(r.set.t||0)>(st.t||0)){st.exam=r.set.exam||st.exam;st.mode=r.set.mode||st.mode;st.rate=r.set.rate||st.rate;st.t=r.set.t;lastSetSig=JSON.stringify([st.exam,st.mode,st.rate])}
+ store.set('set',st);store.set('srs',S);store.set('acc',ACC);store.set('days',DAYS)}
+async function pushNow(){if(!FB||!user)return;clearTimeout(pushT);pushT=null;try{await FB.F.setDoc(uref(),{srs:S,acc:ACC,days:DAYS,set:{exam:st.exam,mode:st.mode,rate:st.rate,t:st.t||0},email:mailOf(user),updatedAt:FB.F.serverTimestamp()});syncMsg='Postęp zapisany na koncie.'}catch(e){syncMsg='Brak synchronizacji (offline?) — zapiszę przy następnej okazji.';console.warn(e)}}
+onSave=()=>{if(!FB||!user)return;clearTimeout(pushT);pushT=setTimeout(pushNow,1500)};
+async function onAuth(u){if(u&&!okDomain(mailOf(u))){const m=mailOf(u);try{await FB.A.signOut(FB.auth)}catch(e){}loginErr=`Konto ${m||'bez adresu e-mail'} nie należy do PJATK. Zaloguj się adresem @${ALLOWED_DOMAIN}.`;return showLogin(loginErr)}
+ user=u;if(!u){const e=loginErr;loginErr='';return showLogin(e)}app.innerHTML='<p class="note" style="padding-top:40px">Wczytuję Twój postęp…</p>';
+ try{const snap=await FB.F.getDoc(uref());if(snap.exists())mergeRemote(snap.data());await pushNow()}catch(e){syncMsg='Nie udało się pobrać postępu z konta. Działam na danych z tego urządzenia.';console.warn(e)}home()}
+async function doLogin(kind){const A=FB.A;let p;if(kind==='google'){p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'})}else{p=new A.OAuthProvider('microsoft.com');p.setCustomParameters({tenant:ALLOWED_DOMAIN,domain_hint:ALLOWED_DOMAIN,prompt:'select_account'})}
+ const msg=app.querySelector('#lmsg');if(msg)msg.textContent='Otwieram okno logowania…';
+ try{await A.signInWithPopup(FB.auth,p)}catch(e){const c=e&&e.code||'';const t=c.includes('popup-blocked')?'Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna i spróbuj ponownie.':c.includes('popup-closed')||c.includes('cancelled')?'Logowanie przerwane.':c.includes('unauthorized-domain')?'Ta strona nie jest dodana do dozwolonych domen w Firebase.':c.includes('operation-not-allowed')?'Ten sposób logowania nie jest jeszcze włączony.':c.includes('account-exists')?'To konto jest już powiązane z innym sposobem logowania. Użyj drugiego przycisku.':'Nie udało się zalogować ('+(c||'błąd')+'). Jeśli uczelnia blokuje zgodę na aplikację, spróbuj drugim przyciskiem.';if(msg)msg.textContent=t}}
+async function doLogout(){await pushNow();for(const k in S)delete S[k];for(const k in ACC)delete ACC[k];DAYS.length=0;store.set('srs',S);store.set('acc',ACC);store.set('days',DAYS);user=null;try{await FB.A.signOut(FB.auth)}catch(e){showLogin()}}
+function showLogin(err){top.style.display='none';
+ app.innerHTML=`<div class="login"><div class="hanko2 kf">あ</div><h1>Nihongo Sprint</h1><p>Aplikacja dla studentów PJATK. Zaloguj się kontem uczelnianym <b>s…@${ALLOWED_DOMAIN}</b> — postęp zapisze się na Twoim koncie i będzie dostępny na telefonie i komputerze.</p>
+ ${LOGIN_MS?`<button class="lg-ms" id="lMs"><svg viewBox="0 0 21 21" width="20" height="20" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>Zaloguj przez Microsoft</button>`:''}
+ <button class="lg-g ${LOGIN_MS?'':'lg-ms'}" id="lG"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>Zaloguj przez Google</button>
+ <p class="lmsg" id="lmsg" role="status">${esc(err||'')}</p>
+ <p class="note">Logujemy tylko po to, by sprawdzić, że jesteś z PJATK, i zapisać Twój postęp nauki. Nie widzimy hasła ani poczty.</p></div>`;
+ const bm=app.querySelector('#lMs');if(bm)bm.onclick=()=>doLogin('ms');app.querySelector('#lG').onclick=()=>doLogin('google');window.scrollTo(0,0)}
+
 const daysLeft=()=>{const [y,m,d]=st.exam.split('-').map(Number);const ex=new Date(y,m-1,d);const n=new Date();const t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((ex-t)/864e5)};
 const todayS=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const streak=()=>{let s=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(DAYS.includes(k)){s++;d.setDate(d.getDate()-1)}else break}return s};
@@ -893,6 +932,7 @@ function ref(tab){top.style.display='none';const tabs=[['h','Hiragana'],['k','Ka
 /* ---- ustawienia ---- */
 function settings(){top.style.display='none';loadV();
  app.innerHTML=`<div class="bar-run"><button class="x" id="back" aria-label="Wróć">←</button><b style="flex:1">Ustawienia</b></div><div class="set">
+ ${user?`<div class="acct"><div><b>Konto PJATK</b><small>${esc(mailOf(user))}</small><small>${esc(syncMsg)}</small></div><button id="logout">Wyloguj</button></div>`:''}
  <label>Data egzaminu<input type="date" id="ex" value="${st.exam}"></label>
  <div><b style="font-size:15px">Zapis japoński w zadaniach</b><div class="seg" style="margin-top:6px">${[['both','kana + rōmaji'],['kana','tylko kana'],['romaji','rōmaji']].map(([k,n])=>`<button data-md="${k}" class="${st.mode===k?'on':''}">${n}</button>`).join('')}</div><small>Zadania z czytania znaków zawsze ukrywają rōmaji.</small></div>
  <label>Tempo czytania: <span id="rv">${st.rate}</span><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${st.rate}" style="padding:0"></label>
@@ -903,6 +943,7 @@ function settings(){top.style.display='none';loadV();
  <button id="copy">Kopiuj podsumowanie postępów</button>
  <button id="reset" style="color:var(--bad)">Wyzeruj postęp</button><p class="mute" id="msg" style="margin:0"></p></div>`;
  app.querySelector('#back').onclick=home;
+ const lo=app.querySelector('#logout');if(lo)lo.onclick=()=>{lo.disabled=true;lo.textContent='Wylogowuję…';doLogout()};
  app.querySelector('#ex').onchange=e=>{if(e.target.value){st.exam=e.target.value;saveAll()}};
  app.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.md;saveAll();app.querySelectorAll('[data-md]').forEach(x=>x.classList.toggle('on',x===b))});
  app.querySelector('#rate').oninput=e=>{st.rate=+e.target.value;app.querySelector('#rv').textContent=st.rate;saveAll()};
@@ -914,7 +955,9 @@ function settings(){top.style.display='none';loadV();
 
 try{document.fonts&&document.fonts.load('600 100px "Klee One"','あア')}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-home();
+if(FIREBASE_CONFIG){app.innerHTML='<p class="note" style="padding-top:40px">Łączę z logowaniem PJATK…</p>';top.style.display='none';
+ fbInit().then(()=>FB.A.onAuthStateChanged(FB.auth,onAuth)).catch(e=>{console.error(e);app.innerHTML='<div class="login"><h1>Brak połączenia</h1><p>Nie udało się wczytać logowania. Sprawdź internet i spróbuj ponownie.</p><button class="lg-ms" onclick="location.reload()">Spróbuj ponownie</button></div>'})}
+else home();
 }
 }
 </script>

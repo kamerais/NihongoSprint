@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Nihongo Sprint — reguły bazy postępów.
+// Dostęp mają tylko zalogowani studenci PJATK (adres @pjwstk.edu.pl),
+// a każdy może czytać i zapisywać wyłącznie swój własny dokument.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isPjatk() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.lower().matches('.*@pjwstk[.]edu[.]pl$');
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isPjatk() && request.auth.uid == uid;
+      allow create, update: if isPjatk()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['srs', 'acc', 'days', 'set', 'email', 'updatedAt']);
+    }
+
+    // Wszystko inne zablokowane.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

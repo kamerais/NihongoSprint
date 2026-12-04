@@ -27,6 +27,25 @@ Aplikacja webowa do nauki japońskiego przed egzaminem (materiał z kart *Japan1
 - **Mikrofon:** przy pierwszym zadaniu z mówienia przeglądarka zapyta o zgodę. Najlepiej działa w Chrome.
 - Błędy i pomysły zgłaszaj w zakładce **Issues** repozytorium.
 
+## Logowanie kontem PJATK i synchronizacja postępu
+
+Aplikacja wpuszcza tylko konta `@pjwstk.edu.pl` (przyciski Microsoft i Google) i zapisuje postęp na koncie, więc działa on na telefonie i komputerze. Działa na Firebase (darmowy plan Spark).
+
+- Projekt Firebase: **nihongo-sprint** (plan Spark, baza Firestore w `europe-central2`, Warszawa). Logowanie Google jest włączone, a `kamerais.github.io` dodano do autoryzowanych domen.
+- Przycisk Microsoft jest ukryty (`LOGIN_MS=false` w `index.html`). Po wykonaniu kroku 3 poniżej ustaw `LOGIN_MS=true`.
+- Gdy `FIREBASE_CONFIG` ma wartość `null`, aplikacja działa bez logowania (postęp tylko na urządzeniu).
+- Po wklejeniu konfiguracji pojawia się ekran logowania.
+- Prawdziwą ochroną są reguły bazy z pliku `firestore.rules`: tylko adresy `@pjwstk.edu.pl` i tylko własny dokument. Sam kod strony jest publiczny, jak każdej strony na GitHub Pages.
+
+### Konfiguracja (jednorazowo)
+
+1. **Firebase:** utwórz projekt na console.firebase.google.com, dodaj aplikację webową i skopiuj obiekt `firebaseConfig` do stałej `FIREBASE_CONFIG` w `index.html`.
+2. **Authentication → Sign-in method:** włącz **Google** i **Microsoft**. W **Settings → Authorized domains** dodaj `kamerais.github.io`.
+3. **Microsoft:** w portal.azure.com → *Microsoft Entra ID → App registrations → New registration*: typ kont *Accounts in any organizational directory*, Redirect URI (Web) = adres callback podany przez Firebase przy włączaniu Microsoftu (`https://<projekt>.firebaseapp.com/__/auth/handler`). Następnie *Certificates & secrets → New client secret*. Application (client) ID i sekret wklej w Firebase.
+4. **Firestore Database:** utwórz bazę (np. `eur3`), w zakładce **Rules** wklej zawartość `firestore.rules` i opublikuj.
+
+Uwaga: jeśli uczelnia nie pozwala studentom zgadzać się na zewnętrzne aplikacje, logowanie Microsoftem pokaże prośbę o zgodę administratora. Wtedy zostaje logowanie Google albo prośba do działu IT PJATK.
+
 ## Wydawanie nowej wersji
 
 Po zmianie `index.html` podbij `VERSION` w `sw.js` (np. `ns-v2`), żeby telefony testerów pobrały nową wersję zamiast tej z pamięci podręcznej.
@@ -37,6 +56,7 @@ Po zmianie `index.html` podbij `VERSION` w `sw.js` (np. `ns-v2`), żeby telefony
 | --- | --- |
 | `index.html` | cała aplikacja (dane, logika, wygląd) |
 | `sw.js` | tryb offline |
+| `firestore.rules` | reguły bezpieczeństwa bazy postępów |
 | `manifest.webmanifest`, `icon-*.png`, `icon.svg` | instalacja na ekranie głównym |
 
 Licencja: MIT.

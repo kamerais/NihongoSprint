@@ -1,5 +1,5 @@
 // Nihongo Sprint — offline cache. Zmień VERSION przy każdym wydaniu, żeby testerzy dostali nową wersję.
-const VERSION = 'ns-v2';
+const VERSION = 'ns-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Pliki aplikacji i czcionki Google: najpierw pamięć, w tle odświeżanie.
-  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname) || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'))) {
     e.respondWith(caches.match(req).then(hit => {
       const net = fetch(req).then(r => {
         if (r && (r.ok || r.type === 'opaque')) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
