@@ -70,7 +70,9 @@ small,.mute{color:var(--mute)}
 .mod .mb i{display:block;height:100%;background:var(--ai)}
 .mod small{font-size:13px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.row button{flex:1 1 140px}
+.row button,.row a.btn{flex:1 1 140px}
+a.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:10px 14px;color:inherit;text-decoration:none;font-weight:700}
+a.btn.fb2{border-color:var(--red);color:var(--red)}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:4px 0}
 .sec{font-size:15px;font-weight:800;margin:6px 2px -4px;color:var(--mute)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -721,6 +723,7 @@ const bump=(keys,ok)=>{for(const k of keys){const s=S[k]||0;S[k]=Math.max(0,Math
 const acc=(cat,ok)=>{const a=ACC[cat]||{e:0,n:0};a.e=a.n?a.e*.85+(ok?.15:0):(ok?1:0);a.n++;ACC[cat]=a};
 const UNIV={hira:()=>KANA.h.filter(x=>!x.y).map(x=>'h:'+x.c),kata:()=>KANA.k.filter(x=>!x.y).map(x=>'k:'+x.c),vocab:()=>V.map(v=>v.id),gram:()=>[...TK.map(k=>'g:'+k),'g:part','g:neg','g:ans']};
 const mastery=c=>{if(UNIV[c]){const u=UNIV[c]();return u.reduce((a,k)=>a+(S[k]||0),0)/(u.length*5)}const a=ACC[c];return a?a.e*Math.min(1,a.n/15):0};
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLScgGHswPjqEFA_-SVgw0UghsPo23fCWno_xLKJqoT_Q8MEiQA/viewform';
 const MODS=[{id:'hira',g:'あ',n:'Hiragana',d:'znaki, czytanie, pisanie'},{id:'kata',g:'ア',n:'Katakana',d:'znaki i słowa obce'},{id:'vocab',g:'語',n:'Słówka',d:'z kart i z piosenki'},{id:'gram',g:'文',n:'Zdania',d:'gramatyka, budowa zdań'},{id:'listen',g:'耳',n:'Słuchanie',d:'rozpoznaj ze słuchu'},{id:'speak',g:'口',n:'Mówienie',d:'wymów słowa i zdania'},{id:'write',g:'書',n:'Pisanie',d:'rysuj znaki, układaj słowa'}];
 const readiness=()=>MODS.reduce((a,m)=>a+mastery(m.id),0)/MODS.length;
 
@@ -787,7 +790,8 @@ function home(){top.style.display='';header();st.vgroup='';
  <p class="sec">Słówka według tematu</p>
  <div class="chips">${Object.entries(CAT).map(([k,v])=>`<button data-g="${k}">${v}</button>`).join('')}</div>
  <div class="row"><button id="bRef">Ściąga: kana, słówka, gramatyka</button><button id="bSet">Ustawienia</button></div>
- <p class="note">Wersja beta. Postęp zapisuje się tylko w tej przeglądarce na tym urządzeniu.</p></div>`;
+ <a class="btn fb2" href="${FORM_URL}" target="_blank" rel="noopener">Zgłoś problem / zmianę</a>
+ <p class="note">Wersja beta. Postęp zapisuje się tylko w tej przeglądarce na tym urządzeniu. Znalazłeś błąd albo masz pomysł? Daj znać przez formularz.</p></div>`;
  app.querySelector('#bDaily').onclick=()=>run({title:'Trening dnia',n:15,gen:daily});
  app.querySelector('#bExam').onclick=()=>run({title:'Egzamin próbny',n:20,list:shuf(EXAM),exam:1});
  app.querySelectorAll('.mod').forEach(b=>b.onclick=()=>{const m=MODS.find(x=>x.id===b.dataset.m);run({title:m.n,n:12,gen:()=>R(GENS[m.id])()})});
@@ -859,7 +863,8 @@ function done(){try{speechSynthesis.cancel()}catch(e){}const n=ses.i,ok=ses.ok,p
  const verdict=ses.cfg.exam?(p>=90?'Bardzo dobrze — jesteś gotowy!':p>=75?'Dobrze, jeszcze trochę powtórek.':p>=60?'Zdane na styk. Powtórz błędy poniżej.':'Na razie za mało. Rób codzienny trening.'):(p>=80?'Świetna robota!':p>=50?'Nieźle, powtórz błędy.':'Spokojnie, powtórki zrobią swoje.');
  app.innerHTML=`<div class="done"><p class="mute">${esc(ses.cfg.title)}</p><div class="score">${p}%</div><p><b>${ok} / ${n}</b> poprawnych · ${verdict}</p>
  ${ses.mist.length?`<div class="mist"><b>Do powtórki:</b>${ses.mist.map(m=>`<div class="kf">${esc(m)}</div>`).join('')}</div>`:''}
- <div class="row" style="margin-top:18px"><button id="again">Jeszcze raz</button><button id="menu" style="background:var(--ai);color:var(--paper);border-color:var(--ai);font-weight:800">Menu</button></div></div>`;
+ <div class="row" style="margin-top:18px"><button id="again">Jeszcze raz</button><button id="menu" style="background:var(--ai);color:var(--paper);border-color:var(--ai);font-weight:800">Menu</button></div>
+ <a class="btn fb2" style="margin-top:10px" href="${FORM_URL}" target="_blank" rel="noopener">Coś było nie tak? Zgłoś problem / zmianę</a></div>`;
  app.querySelector('#again').onclick=()=>run(ses.cfg);app.querySelector('#menu').onclick=home;window.scrollTo(0,0)}
 
 /* ---- ściąga ---- */
@@ -894,6 +899,7 @@ function settings(){top.style.display='none';loadV();
  <label>Głos japoński<select id="vc">${voices.length?voices.map(v=>`<option ${v.name===st.voice?'selected':''}>${esc(v.name)}</option>`).join(''):'<option value="">Domyślny (brak listy głosów)</option>'}</select></label>
  <button id="test">▶ Test głosu: こんにちは</button>
  <p class="mute" style="margin:0;font-size:14px">Jeśli nic nie słychać: zainstaluj głos japoński w ustawieniach syntezy mowy telefonu (Android: Zamiana tekstu na mowę → Google → język japoński; iPhone: Dostępność → Mówienie → Głosy → Japoński).</p>
+ <a class="btn fb2" href="${FORM_URL}" target="_blank" rel="noopener">Zgłoś problem / zmianę</a>
  <button id="copy">Kopiuj podsumowanie postępów</button>
  <button id="reset" style="color:var(--bad)">Wyzeruj postęp</button><p class="mute" id="msg" style="margin:0"></p></div>`;
  app.querySelector('#back').onclick=home;
