@@ -46,7 +46,12 @@ Aplikacja wpuszcza tylko konta `@pjwstk.edu.pl` (przyciski Microsoft i Google) i
 
 Uwaga: jeśli uczelnia nie pozwala studentom zgadzać się na zewnętrzne aplikacje, logowanie Microsoftem pokaże prośbę o zgodę administratora. Wtedy zostaje logowanie Google albo prośba do działu IT PJATK.
 
-## Wydawanie nowej wersji
+## Warunki usługi i korzystania
+
+Przed logowaniem użytkownik zaznacza akceptację obu dokumentów. Wersja i data akceptacji zapisują się na jego koncie (`set.termsV`, `set.termsAt`). W Ustawieniach jest przycisk **Usuń konto i wszystkie dane** (prawo do usunięcia danych).
+
+Przy zmianie dokumentów: zaktualizuj treść i historię wersji w obu plikach, a w `index.html` podbij `TERMS_V` (np. na `1.1`). Przy następnym logowaniu każdy zobaczy ekran z prośbą o akceptację nowej wersji. Zgodnie z §11 Warunków usługi informuj o zmianach co najmniej 7 dni wcześniej.
+
 
 Po zmianie `index.html` podbij `VERSION` w `sw.js` (np. `ns-v2`), żeby telefony testerów pobrały nową wersję zamiast tej z pamięci podręcznej.
 
@@ -57,6 +62,8 @@ Po zmianie `index.html` podbij `VERSION` w `sw.js` (np. `ns-v2`), żeby telefony
 | `index.html` | cała aplikacja (dane, logika, wygląd) |
 | `sw.js` | tryb offline |
 | `firestore.rules` | reguły bezpieczeństwa bazy postępów |
+| `warunki-uslugi.html` | Warunki usługi — regulamin (UŚUDE) z informacją o danych osobowych (RODO) |
+| `warunki-korzystania.html` | Warunki korzystania — zasady dla użytkowników |
 | `manifest.webmanifest`, `icon-*.png`, `icon.svg` | instalacja na ekranie głównym |
 
 Licencja: MIT.
