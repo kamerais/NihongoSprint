@@ -20,10 +20,44 @@ Osobna sekcja na ekranie głównym. **Nie wlicza się do gotowości, treningu dn
 
 - **Ciekawostki** — 24 pytania o Japonię i jej kulturę z objaśnieniami.
 - **Kanji** — 91 podstawowych znaków: znaczenie, czytania on/kun, przykładowe słowo, rysowanie.
-- **Liczby i matma** — liczby do 9999 (ze zmianami brzmienia), działania: 足す・引く・掛ける・割る, np. 二足す三は五.
+- **Liczby i matma** — liczby do 9999 (ze zmianami brzmienia), działania: 足す・引く・掛ける・割る, np. 二足す三は五. **Konwerter**: wpisujesz działanie po japońsku (kana, kanji lub rōmaji), a aplikacja pokazuje je cyframi (np. 2 + 3 = 5) i sprawdza wynik. Zadania „podaj wynik po japońsku” i „zapisz całe działanie po japońsku” są sprawdzane tym samym parserem.
 - **Slang** — 25 potocznych słów z opisem, kiedy wypada ich używać.
-- **Anime** — typowe zwroty i formy (おれ, おまえ, がんばって…) z uwagami o grzeczności.
-- **Piosenki** — częste słowa z japońskich piosenek + wskazówki, jak uczyć się z tekstów z oficjalnych źródeł. Aplikacja nie zawiera tekstów piosenek ani fragmentów anime.
+- **Anime** — 3 oryginalne sceny w stylu anime (napisane do nauki) z napisami: kana, rōmaji, tłumaczenie i grzeczna wersja do prawdziwej rozmowy + typowe zwroty (おれ, おまえ, がんばって…).
+- **Piosenki** — 5 piosenek z domeny publicznej (さくらさくら, ふるさと, 春が来た, うさぎとかめ, 七つの子) z pełnymi napisami i przykładami użycia w rozmowie + częste słowa z piosenek.
+- Sceny czyta synteza mowy linijka po linijce (z podświetlaniem). Teksty współczesnych piosenek i dialogi z anime są chronione prawem autorskim — aplikacja ich nie zawiera.
+
+### Fragmenty wideo (YouTube)
+
+Każda scena w tablicy `SCENES` w `index.html` ma pola `yt` (11-znakowe ID filmu), `start` i `end` (sekundy). Po wpisaniu ID pod sceną pojawia się przycisk „Załaduj fragment z YouTube”. Odtwarzacz (youtube-nocookie.com) ładuje się dopiero po kliknięciu.
+
+- Wpisuj tylko **oficjalne** nagrania udostępnione przez właściciela praw, z włączonym osadzaniem.
+- YouTube jest już wpisany do §9 Warunków usługi (wersja 1.1).
+
+### Filmy z oficjalnych kanałów
+
+Wszystkie ID sprawdzono 5.12.2026 przez oEmbed YouTube oraz stronę filmu: każdy film można osadzić, a autorem jest kanał właściciela praw lub oficjalnego dystrybutora. Pod każdym filmem jest 5 słów (pola `j`, `k`, `r`, `pl` oraz `use` z przykładem do codziennej rozmowy). Słowa wyświetlają się zgodnie z ustawieniem zapisu (kana / rōmaji / oba). To słownictwo związane z filmem, a nie transkrypcja dialogów ani tekstu piosenki.
+
+**Anime → `ASC` (sceny):** SAO (Aniplex, skrót serii), One Piece (Crunchyroll, Gear 5 vs Lucci), Dandadan (Crunchyroll, odc. 3), Death Note (Crunchyroll, zwiastun), FMA: Brotherhood (Crunchyroll Store Australia, scena z OVA), Boku no Hero (Crunchyroll, „I Am Here”), One Punch Man (VIZ, zwiastun S3 cz. 2), Naruto Shippūden (Crunchyroll, odc. 135), Boruto (Crunchyroll, „What's Your Dad Like?”), Attack on Titan (Crunchyroll, pościg Leviego), Black Clover (Crunchyroll, „What's Your Name?”).
+
+**Piosenki → `AOPS` (openingi):**
+
+| Anime | Utwór | Kanał |
+|---|---|---|
+| Sword Art Online | crossing field — LiSA | Aniplex |
+| One Piece | We Are! | ONE PIECE Official (Toei) |
+| Dandadan | オトノケ — Creepy Nuts | Creepy Nuts |
+| Death Note | the WORLD — NIGHTMARE | NIGHTMARE |
+| Fullmetal Alchemist: Brotherhood | again — YUI | YUIVEVO |
+| Boku no Hero Academia | THE DAY — ポルノグラフィティ | ジャンプチャンネル |
+| One Punch Man | THE HERO !! — JAM Project | Lantis |
+| Naruto Shippūden | ブルーバード — いきものがかり | ジャンプチャンネル |
+| Boruto | BAKU — いきものがかり | ジャンプチャンネル |
+| Attack on Titan | 紅蓮の弓矢 — Linked Horizon | Attack on Titan Official |
+| Black Clover | ハルカミライ — 感覚ピエロ | Crunchyroll |
+
+**Piosenki → `JPOP`:** Pretender (Official髭男dism), Lemon (米津玄師), 白日 (King Gnu), 新時代 (Ado), 群青 (YOASOBI) — wszystkie z kanałów artystów.
+
+Jeśli film zniknie albo właściciel wyłączy osadzanie, odtwarzacz pokaże błąd. Wtedy podmień `yt` na inne oficjalne nagranie.
 
 
 1. Wypchnij repozytorium na GitHub (`git push`).

@@ -1,5 +1,5 @@
 // Nihongo Sprint — offline cache. Zmień VERSION przy każdym wydaniu, żeby testerzy dostali nową wersję.
-const VERSION = 'ns-v5';
+const VERSION = 'ns-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './warunki-uslugi.html', './warunki-korzystania.html'];
 
 self.addEventListener('install', e => {

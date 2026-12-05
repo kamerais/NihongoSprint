@@ -76,6 +76,26 @@ small,.mute{color:var(--mute)}
 .xmods .mod .g{color:var(--red)}
 .xgo{width:100%;background:var(--red);border-color:var(--red);color:#fff;font-weight:800;min-height:54px;font-size:17px;margin-top:4px}
 .vl .ro{display:block}
+.jbox{display:grid;gap:8px;margin-top:14px}
+.jprev{min-height:64px;border-radius:14px;border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;padding:10px;text-align:center}
+.jeq{font-size:30px;font-weight:800;letter-spacing:.02em}
+.jok{color:var(--ok);font-weight:800}.jerr{color:var(--bad);font-weight:700}.jph{color:var(--mute);font-size:14px}
+.jconv input{margin-top:8px;font-size:18px}
+.jsent{margin-top:8px;text-align:center}.jsent .kf{font-size:20px}.jsent .play{margin:6px auto 0}
+.scene-c{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.scene-c h3{font-size:18px;margin:0;color:var(--ai)}
+.scene-c .scp{margin:0 0 10px}
+.yt{border-radius:12px;background:#000;aspect-ratio:16/9;display:grid;place-content:center;gap:6px;text-align:center;margin-bottom:10px;padding:10px;color:#ccc}
+.yt iframe{width:100%;height:100%;border:0;border-radius:12px}
+.yt:has(iframe){padding:0;display:block}
+.ytb{background:#c00;border-color:#c00;color:#fff;font-weight:800}
+.lines{display:grid;gap:8px}
+.ln{position:relative;border-left:4px solid var(--line);padding:6px 10px;border-radius:6px;transition:background .2s}
+.ln.on{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.ln .who{position:absolute;right:8px;top:6px;font-size:12px;font-weight:800;color:var(--mute)}
+.lj{font-size:22px;cursor:pointer}.lk{font-size:15px}.lr{font-size:13px;color:var(--mute)}.lp{font-size:15px;font-weight:700}
+.ln details{margin-top:4px;font-size:14px}.ln summary{cursor:pointer;color:var(--ai);font-weight:700}
+.lu{font-size:18px;cursor:pointer;margin-top:4px}
 a.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:10px 14px;color:inherit;text-decoration:none;font-weight:700}
 a.btn.fb2{border-color:var(--red);color:var(--red)}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:4px 0}
@@ -1025,15 +1045,313 @@ const listGens=(L,cat,label)=>[
  ()=>{const x=pickW(L,y=>y.id);return{kind:'choice',cat,keys:[x.id],title:`Jak to powiesz (${label})?`,q:`<span class="pl">${esc(x.pl)}</span>`,opts:xOpts(x,L,y=>y.j).map(y=>({h:jp(y.j,y.r),ok:y===x})),ans:`${x.pl} = ${x.j} (${x.r})`,sayAfter:x.k||x.j}},
  ()=>{const x=pickW(L,y=>y.id);return{kind:'choice',cat,keys:[x.id],title:'Posłuchaj. Co to znaczy?',q:'',play:x.k||x.j,opts:xOpts(x,L,y=>y.pl).map(y=>({h:esc(y.pl),ok:y===x})),ans:`${x.j} (${x.r}) — ${x.pl}`}}];
 XG.fact=()=>{const f=pickW(FACTS,y=>y.id);const o=shuf([f.a,...f.w]);return{kind:'choice',cat:'x-facts',keys:[f.id],title:'Ciekawostka — zgadnij',q:`<span class="pl">${esc(f.q)}</span>`,opts:o.map(v=>({h:esc(v),ok:v===f.a})),ans:`${f.a}. ${f.info}`}};
+
+/* ===== konwerter: japoński → liczby i działania ===== */
+const JTOK=(()=>{const t=[];const add=(arr,type)=>arr.forEach(([s,v])=>t.push({s,type,v}));
+ add([['ぜろ',0],['れい',0],['いち',1],['いっ',1],['に',2],['さん',3],['よん',4],['し',4],['ご',5],['ろく',6],['ろっ',6],['なな',7],['しち',7],['はち',8],['はっ',8],['きゅう',9],['く',9],
+  ['〇',0],['零',0],['一',1],['二',2],['三',3],['四',4],['五',5],['六',6],['七',7],['八',8],['九',9],
+  ['zero',0],['rei',0],['ichi',1],['ip',1],['is',1],['ni',2],['san',3],['yon',4],['shi',4],['go',5],['roku',6],['rop',6],['nana',7],['shichi',7],['hachi',8],['hap',8],['has',8],['kyuu',9],['kyu',9],['ku',9]],'d');
+ add([['じゅう',10],['じゅっ',10],['ひゃく',100],['びゃく',100],['ぴゃく',100],['せん',1000],['ぜん',1000],['まん',10000],['十',10],['百',100],['千',1000],['万',10000],
+  ['juu',10],['ju',10],['hyaku',100],['byaku',100],['pyaku',100],['sen',1000],['zen',1000],['man',10000]],'m');
+ add([['たす','+'],['足す','+'],['足','+'],['ひく','−'],['引く','−'],['引','−'],['かける','×'],['掛ける','×'],['掛','×'],['わる','÷'],['割る','÷'],['割','÷'],
+  ['tasu','+'],['hiku','−'],['kakeru','×'],['waru','÷'],['+','+'],['-','−'],['−','−'],['–','−'],['×','×'],['*','×'],['x','×'],['÷','÷'],['/','÷']],'op');
+ add([['は','='],['わ','='],['wa','='],['いこーる','='],['ikouru','='],['ikooru','='],['ikoru','='],['=','=']],'eq');
+ add([['です',0],['だ',0],['desu',0],['da',0]],'skip');
+ return t.sort((a,b)=>b.s.length-a.s.length)})();
+const jnorm=s=>toHira(String(s).normalize('NFKC').toLowerCase()).replace(/ā/g,'aa').replace(/ī/g,'ii').replace(/ū/g,'uu').replace(/ē/g,'ee').replace(/ō/g,'ou').replace(/[\s、。,.!！?？・'’「」]/g,'');
+function jparse(input){const s=jnorm(input);if(!s)return{empty:1};const toks=[];let i=0;
+ while(i<s.length){const d=s.slice(i).match(/^\d+/);if(d){toks.push({type:'num',v:+d[0]});i+=d[0].length;continue}
+  const t=JTOK.find(t=>s.startsWith(t.s,i));if(!t)return{err:`Nie rozpoznaję fragmentu „${s.slice(i,i+6)}”.`};if(t.type!=='skip')toks.push(t);i+=t.s.length}
+ const items=[];let grp=[];
+ const flush=()=>{if(!grp.length)return null;let total=0,sec=0,cur=null,last=Infinity;
+  for(const t of grp){if(t.type==='num'){if(grp.length>1)return'Nie mieszaj cyfr z liczebnikami w jednej liczbie.';cur=t.v;continue}
+   if(t.type==='d'){if(cur!==null)return'Dwie cyfry obok siebie — po japońsku liczy się z 十・百・千 (np. にじゅうさん = 23).';cur=t.v}
+   else if(t.v===10000){total+=((sec+(cur===null?0:cur))||1)*10000;sec=0;cur=null;last=Infinity}
+   else{if(t.v>=last)return'Zła kolejność rzędów liczby (najpierw 千, potem 百, potem 十).';sec+=(cur===null?1:cur)*t.v;cur=null;last=t.v}}
+  items.push({t:'n',v:total+sec+(cur===null?0:cur)});grp=[];return null};
+ for(const t of toks){if(t.type==='num'||t.type==='d'||t.type==='m'){grp.push(t);continue}const e=flush();if(e)return{err:e};items.push(t.type==='op'?{t:'op',v:t.v}:{t:'eq'})}
+ const e=flush();if(e)return{err:e};
+ const nums=[],ops=[];let k=0;if(!items.length||items[0].t!=='n')return{err:'Zacznij od liczby.'};nums.push(items[k++].v);
+ while(k<items.length&&items[k].t==='op'){const op=items[k++].v;if(k>=items.length||items[k].t!=='n')return{err:`Po „${op}” brakuje liczby.`};ops.push(op);nums.push(items[k++].v)}
+ let stated=null;if(k<items.length&&items[k].t==='eq'){k++;if(k<items.length){if(items[k].t!=='n')return{err:'Po „は” powinien być wynik.'};stated=items[k++].v}}
+ if(k<items.length)return{err:'Za dużo elementów — zapisz jedno działanie, np. にたすさんはご.'};
+ const vs=nums.slice(),os=ops.slice();for(let j=0;j<os.length;){if(os[j]==='×'||os[j]==='÷'){if(os[j]==='÷'&&vs[j+1]===0)return{err:'Nie dzieli się przez zero.'};vs.splice(j,2,os[j]==='×'?vs[j]*vs[j+1]:vs[j]/vs[j+1]);os.splice(j,1)}else j++}
+ let value=vs[0];os.forEach((o,j)=>{value=o==='+'?value+vs[j+1]:value-vs[j+1]});
+ return{nums,ops,value,stated,expr:nums.map((n,j)=>j?`${ops[j-1]} ${n}`:String(n)).join(' ')}}
+const fmtN=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',');
+const jSentence=r=>{if(!r.nums.every(n=>Number.isInteger(n)&&n<10000)||!Number.isInteger(r.value)||r.value<0||r.value>=10000)return null;const opW=o=>OPS[o];const k=r.nums.map((n,j)=>(j?opW(r.ops[j-1])[0]:'')+numJ(n).k).join('')+'は'+numJ(r.value).k,j=r.nums.map((n,j)=>(j?opW(r.ops[j-1])[1]+' ':'')+numJ(n).j).join(' ')+' は '+numJ(r.value).j,ro=r.nums.map((n,j)=>(j?opW(r.ops[j-1])[2]+' ':'')+numJ(n).r).join(' ')+' wa '+numJ(r.value).r;return{k,j,r:ro}};
+function jPreview(r,{check=true}={}){if(r.empty)return'<span class="jph">Tu pojawi się działanie, np. 2 + 3 = 5</span>';if(r.err)return`<span class="jerr">${esc(r.err)}</span>`;
+ if(!r.ops.length&&r.stated===null)return`<span class="jeq">${fmtN(r.value)}</span>`;
+ const shown=r.stated!==null?r.stated:r.value,good=r.stated===null||Math.abs(r.stated-r.value)<1e-9;
+ let h=`<span class="jeq">${esc(r.expr)} = ${fmtN(shown)}</span>`;
+ if(check)h+=r.stated===null?`<span class="jok">wynik obliczony</span>`:good?`<span class="jok">✓ poprawnie</span>`:`<span class="jerr">✗ błąd — poprawny wynik to ${fmtN(r.value)}</span>`;
+ return h}
+
+/* ===== sceny: piosenki z domeny publicznej i oryginalne sceny w stylu anime ===== */
+const SL=(j,k,r,pl,uj,ur,upl,who)=>({j,k,r,pl,use:{j:uj,r:ur,pl:upl},who});
+const SCENES=[
+{id:'sakura',type:'song',title:'さくらさくら (Sakura sakura)',info:'Pieśń tradycyjna z okresu Edo — domena publiczna. Wersja oryginalna.',yt:'',start:0,end:0,lines:[
+ SL('さくら さくら','さくら さくら','sakura sakura','Wiśnie, wiśnie (kwiaty wiśni)','桜がきれいですね。','Sakura ga kirei desu ne.','Wiśnie są piękne, prawda?'),
+ SL('弥生の空は','やよいの そらは','yayoi no sora wa','na niebie trzeciego miesiąca (wiosną)','今日は空が青いですね。','Kyō wa sora ga aoi desu ne.','Dziś niebo jest niebieskie, prawda?'),
+ SL('見わたす限り','みわたす かぎり','miwatasu kagiri','jak okiem sięgnąć','できる限り頑張ります。','Dekiru kagiri ganbarimasu.','Postaram się, jak tylko mogę.'),
+ SL('霞か雲か','かすみか くもか','kasumi ka kumo ka','czy to mgła, czy obłoki?','コーヒーか紅茶か、どちらがいいですか。','Kōhii ka kōcha ka, dochira ga ii desu ka.','Kawa czy herbata — co wolisz?'),
+ SL('匂いぞ出ずる','においぞ いずる','nioi zo izuru','unosi się zapach','いい匂いですね。','Ii nioi desu ne.','Ładnie pachnie, prawda?'),
+ SL('いざや いざや','いざや いざや','izaya izaya','chodźmy, chodźmy (dawna forma)','さあ、行きましょう。','Saa, ikimashō.','No to chodźmy. (dziś mówi się さあ)'),
+ SL('見に行かん','みに ゆかん','mi ni yukan','pójdźmy je zobaczyć (dawna forma)','映画を見に行きませんか。','Eiga o mi ni ikimasen ka.','Może pójdziemy zobaczyć film?')]},
+{id:'furusato',type:'song',title:'ふるさと (Furusato)',info:'Pieśń szkolna z 1914 r., słowa: Takano Tatsuyuki — domena publiczna. Zwrotka 1.',yt:'',start:0,end:0,lines:[
+ SL('兎追いし かの山','うさぎ おいし かのやま','usagi oishi kano yama','góra, na której goniło się zające','犬が猫を追いかけています。','Inu ga neko o oikakete imasu.','Pies goni kota. (追いし to „goniłem”, a nie おいしい — „smaczny”!)'),
+ SL('小鮒釣りし かの川','こぶな つりし かのかわ','kobuna tsurishi kano kawa','rzeka, w której łowiło się małe karasie','週末に釣りに行きます。','Shūmatsu ni tsuri ni ikimasu.','W weekend idę na ryby.'),
+ SL('夢は今も めぐりて','ゆめは いまも めぐりて','yume wa ima mo megurite','wciąż powraca we snach','今も日本語を勉強しています。','Ima mo nihongo o benkyō shite imasu.','Wciąż uczę się japońskiego.'),
+ SL('忘れがたき ふるさと','わすれがたき ふるさと','wasuregataki furusato','niezapomniana rodzinna strona','わたしのふるさとはクラクフです。','Watashi no furusato wa Kurakufu desu.','Moje rodzinne strony to Kraków.')]},
+{id:'harugakita',type:'song',title:'春が来た (Haru ga kita)',info:'Pieśń szkolna z 1910 r., słowa: Takano Tatsuyuki — domena publiczna. Zwrotka 1.',yt:'',start:0,end:0,lines:[
+ SL('春が来た 春が来た','はるがきた はるがきた','haru ga kita haru ga kita','przyszła wiosna, przyszła wiosna','やっと春が来ましたね。','Yatto haru ga kimashita ne.','Wreszcie przyszła wiosna, prawda?'),
+ SL('どこに来た','どこに きた','doko ni kita','dokąd przyszła?','どこに行きますか。','Doko ni ikimasu ka.','Dokąd idziesz?'),
+ SL('山に来た 里に来た','やまに きた さとに きた','yama ni kita sato ni kita','przyszła w góry, przyszła na wieś','夏休みに山に行きました。','Natsuyasumi ni yama ni ikimashita.','W wakacje pojechałem w góry.'),
+ SL('野にも来た','のにも きた','no ni mo kita','przyszła i na pola','京都にも行きました。','Kyōto ni mo ikimashita.','Byłem też w Kioto.')]},
+{id:'usagitokame',type:'song',title:'うさぎとかめ (Usagi to kame)',info:'Piosenka dziecięca z 1901 r., słowa: Ishihara Wasaburō — domena publiczna. Zwrotka 1.',yt:'',start:0,end:0,lines:[
+ SL('もしもし かめよ かめさんよ','もしもし かめよ かめさんよ','moshimoshi kame yo kame-san yo','hej, hej, żółwiu, panie żółwiu','もしもし、田中です。','Moshimoshi, Tanaka desu.','Halo, tu Tanaka. (もしもし mówi się dziś głównie przez telefon)'),
+ SL('世界のうちに お前ほど','せかいの うちに おまえほど','sekai no uchi ni omae hodo','na całym świecie nikt tak jak ty','今日は昨日ほど寒くないです。','Kyō wa kinō hodo samuku nai desu.','Dziś nie jest tak zimno jak wczoraj.'),
+ SL('歩みの のろい 者はない','あゆみの のろい ものはない','ayumi no noroi mono wa nai','nie chodzi tak powoli','もう少しゆっくり話してください。','Mō sukoshi yukkuri hanashite kudasai.','Proszę mówić trochę wolniej.'),
+ SL('どうして そんなに のろいのか','どうして そんなに のろいのか','dōshite sonna ni noroi no ka','dlaczego jesteś taki powolny?','どうして日本語を勉強していますか。','Dōshite nihongo o benkyō shite imasu ka.','Dlaczego uczysz się japońskiego?')]},
+{id:'nanatsunoko',type:'song',title:'七つの子 (Nanatsu no ko)',info:'Piosenka z 1921 r., słowa: Noguchi Ujō — domena publiczna. Początek.',yt:'',start:0,end:0,lines:[
+ SL('烏 なぜ啼くの','からす なぜ なくの','karasu naze naku no','wrono, czemu kraczesz?','なぜ遅れたんですか。','Naze okureta n desu ka.','Dlaczego się spóźniłeś?'),
+ SL('烏は山に','からすは やまに','karasu wa yama ni','bo wrona w górach','父は今、東京にいます。','Chichi wa ima, Tōkyō ni imasu.','Mój tata jest teraz w Tokio.'),
+ SL('可愛い七つの','かわいい ななつの','kawaii nanatsu no','ma śliczne siedmioletnie (lub: siedmioro)','この猫、かわいいですね。','Kono neko, kawaii desu ne.','Ten kot jest śliczny, prawda?'),
+ SL('子があるからよ','こが あるからよ','ko ga aru kara yo','dzieci — dlatego','雨だから、家にいます。','Ame da kara, ie ni imasu.','Pada, więc zostaję w domu.')]},
+{id:'kessho',type:'anime',title:'Przed finałem',info:'Oryginalna scena w stylu anime, napisana do nauki. Ren (R) i Aoi (A).',yt:'',start:0,end:0,lines:[
+ SL('いよいよ決勝だね。','いよいよ けっしょうだね。','iyoiyo kesshō da ne.','No to w końcu finał.','いよいよ明日は試験ですね。','Iyoiyo ashita wa shiken desu ne.','Jutro w końcu egzamin, prawda?','R'),
+ SL('うん…ちょっと怖いけど。','うん…ちょっと こわいけど。','un… chotto kowai kedo.','Tak… choć trochę się boję.','ちょっと怖いですが、頑張ります。','Chotto kowai desu ga, ganbarimasu.','Trochę się boję, ale dam z siebie wszystko.','A'),
+ SL('大丈夫！俺たちは仲間だろ？','だいじょうぶ！おれたちは なかまだろ？','daijōbu! oretachi wa nakama daro?','Spoko! Przecież jesteśmy drużyną, nie?','大丈夫ですか。— はい、大丈夫です。','Daijōbu desu ka. — Hai, daijōbu desu.','Wszystko w porządku? — Tak, w porządku.','R'),
+ SL('そうだね。あきらめない！','そうだね。あきらめない！','sō da ne. akiramenai!','Racja. Nie poddam się!','あきらめないでください。','Akiramenaide kudasai.','Proszę się nie poddawać.','A'),
+ SL('よし、行くぞ！','よし、いくぞ！','yoshi, iku zo!','Dobra, idziemy!','じゃ、行きましょう。','Ja, ikimashō.','To chodźmy. (行くぞ tylko wśród kolegów)','R'),
+ SL('がんばろう！','がんばろう！','ganbarō!','Dajmy z siebie wszystko!','一緒に頑張りましょう。','Issho ni ganbarimashō.','Starajmy się razem.','A')]},
+{id:'senpai',type:'anime',title:'Senpai!',info:'Oryginalna scena w stylu anime, napisana do nauki. Kōhai (K) i senpai (S).',yt:'',start:0,end:0,lines:[
+ SL('先輩、おはようございます！','せんぱい、おはようございます！','senpai, ohayō gozaimasu!','Dzień dobry, senpai!','先生、おはようございます。','Sensei, ohayō gozaimasu.','Dzień dobry, panie profesorze.','K'),
+ SL('おはよう。元気だね。','おはよう。げんきだね。','ohayō. genki da ne.','Cześć. Ale masz energii.','お元気ですか。','O-genki desu ka.','Jak się Pan(i) miewa?','S'),
+ SL('テスト、合格しました！','テスト、ごうかくしました！','tesuto, gōkaku shimashita!','Zdałem test!','試験に合格しました。','Shiken ni gōkaku shimashita.','Zdałem egzamin.','K'),
+ SL('本当？すごいじゃん！','ほんとう？すごいじゃん！','hontō? sugoi jan!','Serio? Super!','本当ですか。すごいですね。','Hontō desu ka. Sugoi desu ne.','Naprawdę? Wspaniale.','S'),
+ SL('やった！先輩のおかげです。','やった！せんぱいの おかげです。','yatta! senpai no okage desu.','Hura! To dzięki tobie, senpai.','先生のおかげです。','Sensei no okage desu.','To dzięki panu profesorowi.','K'),
+ SL('いやいや、君が頑張ったからだよ。','いやいや、きみが がんばったからだよ。','iya iya, kimi ga ganbatta kara da yo.','Coś ty, to dlatego, że się starałeś.','よく頑張りましたね。','Yoku ganbarimashita ne.','Bardzo się postarałeś.','S')]},
+{id:'surprise',type:'anime',title:'Niespodziewany gość',info:'Oryginalna scena w stylu anime, napisana do nauki. Kaito (K) i Mia (M).',yt:'',start:0,end:0,lines:[
+ SL('ただいま…えっ？','ただいま…えっ？','tadaima… e?','Wróciłem… co?','ただいま。— おかえりなさい。','Tadaima. — Okaerinasai.','Już jestem. — Witaj w domu.','K'),
+ SL('おかえり！待ってたよ。','おかえり！まってたよ。','okaeri! matteta yo.','Cześć! Czekałam na ciebie.','お待たせしました。','O-matase shimashita.','Przepraszam, że musiał(a) Pan(i) czekać.','M'),
+ SL('何？！どうしてここに？','なに？！どうして ここに？','nani?! dōshite koko ni?','Co?! Co ty tu robisz?','どうしてここにいるんですか。','Dōshite koko ni iru n desu ka.','Dlaczego Pan(i) tu jest?','K'),
+ SL('日本に来たの。サプライズ！','にほんに きたの。サプライズ！','Nihon ni kita no. sapuraizu!','Przyjechałam do Japonii. Niespodzianka!','先月、日本に来ました。','Sengetsu, Nihon ni kimashita.','Przyjechałem do Japonii w zeszłym miesiącu.','M'),
+ SL('うそ！本当に？','うそ！ほんとうに？','uso! hontō ni?','Nie wierzę! Naprawdę?','えっ、本当ですか。','E, hontō desu ka.','Och, naprawdę? (うそ nie mów do starszych)','K'),
+ SL('本当だよ。これから一緒に勉強しよう！','ほんとうだよ。これから いっしょに べんきょうしよう！','hontō da yo. korekara issho ni benkyō shiyō!','Naprawdę. Od teraz uczmy się razem!','一緒に勉強しませんか。','Issho ni benkyō shimasen ka.','Może pouczymy się razem?','M')]}];
+SCENES.forEach(sc=>sc.lines.forEach((l,i)=>{l.id='x:sc:'+sc.id+':'+i;l.sc=sc}));
+const sceneLines=type=>SCENES.filter(s=>s.type===type).flatMap(s=>s.lines);
+const sceneGens=(type,cat)=>{const P=()=>sceneLines(type);return[
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:`Co znaczy ta linijka? (${x.sc.title.split(' (')[0]})`,q:`<div style="text-align:center">${jp(x.j,x.k+' · '+x.r)}</div>`,say:x.j,opts:xOpts(x,P(),y=>y.pl).map(y=>({h:esc(y.pl),ok:y===x})),ans:`${x.j} (${x.r}) — ${x.pl}`,sayAfter:1}},
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:'Posłuchaj i wybierz linijkę',q:'',play:x.j,opts:xOpts(x,P(),y=>y.k).map(y=>({h:`<span class="jp kf">${esc(y.k)}</span>`,ok:y===x})),ans:`${x.j} — ${x.pl}`}},
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:'Jak powiesz to w prawdziwej rozmowie?',q:`<span class="pl">${esc(x.use.pl)}</span><small class="mute" style="display:block">Na podstawie: ${esc(x.j)}</small>`,opts:shuf([x,...distract(x,P(),3,y=>y.use.j)]).map(y=>({h:jp(y.use.j,y.use.r),ok:y===x})),ans:`${x.use.j} (${x.use.r}) — ${x.use.pl}`,sayAfter:x.use.j}}]};
+
+/* ===== filmy z oficjalnych kanałów: sceny z anime, openingi i J-POP ===== */
+const W5=(j,k,r,pl,uj,ur,upl)=>({j,k,r,pl,use:{j:uj,r:ur,pl:upl}});
+/* słowo wg ustawień: kana → japoński (+ czytanie kaną), rōmaji → rōmaji (+ japoński), oba → japoński + kana · rōmaji */
+const wordH=w=>{const m=st.mode,kn=w.k&&w.k!==w.j;
+ if(m==='kana')return`<div class="lj kf" data-sv="${esc(w.j)}">${esc(w.j)}</div>${kn?`<div class="lk">${esc(w.k)}</div>`:''}`;
+ if(m==='romaji')return`<div class="lj" data-sv="${esc(w.j)}">${esc(w.r)}</div><div class="lk kf">${esc(w.j)}</div>`;
+ return`<div class="lj kf" data-sv="${esc(w.j)}">${esc(w.j)}</div>${kn?`<div class="lk">${esc(w.k)}</div>`:''}<div class="lr">${esc(w.r)}</div>`};
+const useH=u=>st.mode==='kana'?`<div class="kf lu" data-sv="${esc(u.j)}">${esc(u.j)}</div>`:st.mode==='romaji'?`<div class="lu" data-sv="${esc(u.j)}">${esc(u.r)}</div><div class="lr kf">${esc(u.j)}</div>`:`<div class="kf lu" data-sv="${esc(u.j)}">${esc(u.j)}</div><div class="lr">${esc(u.r)}</div>`;
+const vidCard=(a,head,sub)=>`<div class="scene-c op-c" data-op="${a.id}"><h3>${head}</h3><p class="mute" style="margin:2px 0 8px;font-size:14px">${sub}<br><small>Źródło: ${esc(a.ch)}</small></p><div class="yt" data-yt="${a.yt}" data-s="0" data-e="0"><button class="ytb">▶ Załaduj z YouTube</button><small>Odtwarzacz YouTube (youtube-nocookie.com) załaduje się dopiero po kliknięciu.</small></div><p class="sec" style="margin:4px 2px 6px;font-size:13px">${a.wl}</p><div class="lines">${a.words.map(w=>`<div class="ln">${wordH(w)}<div class="lp">${esc(w.pl)}</div><details><summary>W codziennej rozmowie</summary>${useH(w.use)}<div class="lp">${esc(w.use.pl)}</div></details></div>`).join('')}</div></div>`;
+
+/* ---- ANIME: sceny z oficjalnych kanałów ---- */
+const ASC=[
+{id:'sao',anime:'Sword Art Online',aj:'ソードアート・オンライン',title:'Skrót serii i zwiastun filmu',info:'Gracze zostają uwięzieni w grze VR — wyjść można tylko, przechodząc ją do końca.',yt:'zPMtY0Oen_Y',ch:'アニプレックス チャンネル (Aniplex)',words:[
+ W5('現実','げんじつ','genjitsu','rzeczywistość','現実はゲームより難しいです。','Genjitsu wa gēmu yori muzukashii desu.','Rzeczywistość jest trudniejsza niż gra.'),
+ W5('出る','でる','deru','wyjść','七時に家を出ます。','Shichiji ni ie o demasu.','Wychodzę z domu o siódmej.'),
+ W5('一緒に','いっしょに','issho ni','razem','一緒に帰りませんか。','Issho ni kaerimasen ka.','Może wrócimy razem?'),
+ W5('守る','まもる','mamoru','chronić; dotrzymać','約束を守ります。','Yakusoku o mamorimasu.','Dotrzymam obietnicy.'),
+ W5('レベル','れべる','reberu','poziom','このクラスはレベルが高いです。','Kono kurasu wa reberu ga takai desu.','Ta grupa ma wysoki poziom.')]},
+{id:'onepiece',anime:'One Piece',aj:'ワンピース',title:'Luffy w Gear 5 kontra Rob Lucci (odc. 1100)',info:'Luffy zmienia się w Gear 5 i zamienia walkę w zabawę.',yt:'scPBmrzdD0g',ch:'Crunchyroll',words:[
+ W5('笑う','わらう','warau','śmiać się','みんなが笑いました。','Minna ga waraimashita.','Wszyscy się zaśmiali.'),
+ W5('楽しい','たのしい','tanoshii','przyjemny, fajny','パーティーは楽しかったです。','Pātii wa tanoshikatta desu.','Impreza była fajna.'),
+ W5('変身','へんしん','henshin','przemiana','髪を切って、変身しました！','Kami o kitte, henshin shimashita!','Obciąłem włosy — totalna przemiana!'),
+ W5('本気','ほんき','honki','na serio, na poważnie','本気で日本語を勉強しています。','Honki de nihongo o benkyō shite imasu.','Uczę się japońskiego na serio.'),
+ W5('負ける','まける','makeru','przegrać','昨日の試合で負けました。','Kinō no shiai de makemashita.','Przegraliśmy wczorajszy mecz.')]},
+{id:'dandadan',anime:'Dandadan',aj:'ダンダダン',title:'Zamknięci razem przez Złe Oko (odc. 3)',info:'Okarun i Momo zostają uwięzieni, a Okarun próbuje ich wyciągnąć.',yt:'_41-0Pj8IN8',ch:'Crunchyroll',words:[
+ W5('閉じ込める','とじこめる','tojikomeru','zamknąć (kogoś w środku)','エレベーターに閉じ込められました。','Erebētā ni tojikomeraremashita.','Utknąłem zamknięty w windzie.'),
+ W5('出口','でぐち','deguchi','wyjście','出口はどこですか。','Deguchi wa doko desu ka.','Gdzie jest wyjście?'),
+ W5('怖い','こわい','kowai','straszny; boję się','暗い所が怖いです。','Kurai tokoro ga kowai desu.','Boję się ciemnych miejsc.'),
+ W5('大丈夫','だいじょうぶ','daijōbu','w porządku','大丈夫ですか。','Daijōbu desu ka.','Wszystko w porządku?'),
+ W5('助けて','たすけて','tasukete','pomocy!','すみません、助けてください。','Sumimasen, tasukete kudasai.','Przepraszam, proszę mi pomóc.')]},
+{id:'deathnote',anime:'Death Note',aj:'デスノート',title:'Oficjalny zwiastun',info:'Licealista Light znajduje notes, który zabija każdego, czyje imię zostanie w nim wpisane. Ściga go genialny detektyw L.',yt:'NlJZ-YgAt-c',ch:'Crunchyroll',words:[
+ W5('ノート','のーと','nōto','zeszyt, notes','ノートを忘れました。','Nōto o wasuremashita.','Zapomniałem zeszytu.'),
+ W5('犯人','はんにん','hannin','sprawca','犯人はまだ分かりません。','Hannin wa mada wakarimasen.','Sprawcy wciąż nie znamy.'),
+ W5('天才','てんさい','tensai','geniusz','あなたは天才ですね！','Anata wa tensai desu ne!','Ale z ciebie geniusz!'),
+ W5('捕まえる','つかまえる','tsukamaeru','złapać','タクシーを捕まえました。','Takushii o tsukamaemashita.','Złapałem taksówkę.'),
+ W5('疑う','うたがう','utagau','podejrzewać, wątpić','あなたを疑っていません。','Anata o utagatte imasen.','Nie podejrzewam cię.')]},
+{id:'fma',anime:'Fullmetal Alchemist: Brotherhood',aj:'鋼の錬金術師',title:'„Upuściłeś misia” — scena z kolekcji OVA',info:'Krótka scenka o zgubionym pluszowym misiu.',yt:'MiPgVzDBRjE',ch:'Crunchyroll Store Australia (oficjalny dystrybutor)',words:[
+ W5('落とす','おとす','otosu','upuścić, zgubić','すみません、落としましたよ。','Sumimasen, otoshimashita yo.','Przepraszam, coś Pan(i) upuścił(a).'),
+ W5('ぬいぐるみ','ぬいぐるみ','nuigurumi','pluszak','妹はぬいぐるみが好きです。','Imōto wa nuigurumi ga suki desu.','Młodsza siostra lubi pluszaki.'),
+ W5('くま','くま','kuma','niedźwiedź, miś','北海道にはくまがいます。','Hokkaidō ni wa kuma ga imasu.','Na Hokkaido żyją niedźwiedzie.'),
+ W5('拾う','ひろう','hirou','podnieść (z ziemi)','道で財布を拾いました。','Michi de saifu o hiroimashita.','Znalazłem na ulicy portfel.'),
+ W5('返す','かえす','kaesu','oddać','本を明日返します。','Hon o ashita kaeshimasu.','Oddam książkę jutro.')]},
+{id:'mha',anime:'Boku no Hero Academia',aj:'僕のヒーローアカデミア',title:'„I Am Here” — All Might (odc. 157)',info:'All Might wkracza do walki z nowym sprzętem.',yt:'htJv0uFThPk',ch:'Crunchyroll',words:[
+ W5('来る','くる','kuru','przyjść, przyjechać','友達がうちに来ます。','Tomodachi ga uchi ni kimasu.','Kolega przyjdzie do mnie.'),
+ W5('安心','あんしん','anshin','ulga, spokój','それを聞いて安心しました。','Sore o kiite anshin shimashita.','Ulżyło mi, kiedy to usłyszałem.'),
+ W5('平和','へいわ','heiwa','pokój','平和な町ですね。','Heiwa na machi desu ne.','Spokojne miasto, prawda?'),
+ W5('間に合う','まにあう','maniau','zdążyć','電車に間に合いました。','Densha ni maniaimashita.','Zdążyłem na pociąg.'),
+ W5('遅れる','おくれる','okureru','spóźnić się','すみません、遅れました。','Sumimasen, okuremashita.','Przepraszam za spóźnienie.')]},
+{id:'opm',anime:'One Punch Man',aj:'ワンパンマン',title:'Zwiastun 3. sezonu, część 2',info:'Zapowiedź starcia Saitamy z Garou.',yt:'iOFHoZWeEw4',ch:'VIZ Media (oficjalny wydawca)',words:[
+ W5('先生','せんせい','sensei','nauczyciel, mistrz','先生、質問があります。','Sensei, shitsumon ga arimasu.','Panie profesorze, mam pytanie.'),
+ W5('弟子','でし','deshi','uczeń (mistrza)','彼は有名な料理人の弟子です。','Kare wa yūmei na ryōrinin no deshi desu.','On jest uczniem słynnego kucharza.'),
+ W5('特売','とくばい','tokubai','promocja, wyprzedaż','今日はスーパーで卵の特売があります。','Kyō wa sūpā de tamago no tokubai ga arimasu.','Dziś w supermarkecie jajka są w promocji.'),
+ W5('退屈','たいくつ','taikutsu','nuda, nudny','週末は退屈でした。','Shūmatsu wa taikutsu deshita.','Weekend był nudny.'),
+ W5('普通','ふつう','futsū','zwykły, normalny','わたしは普通の学生です。','Watashi wa futsū no gakusei desu.','Jestem zwykłym studentem.')]},
+{id:'naruto',anime:'Naruto Shippūden',aj:'NARUTO -ナルト- 疾風伝',title:'Ile widzi Sharingan Sasuke? (odc. 135)',info:'Sasuke w walce wykorzystuje Sharingan, który dostrzega każdy ruch przeciwnika.',yt:'p_OoyDe6L1M',ch:'Crunchyroll',words:[
+ W5('見える','みえる','mieru','być widocznym, widzieć','ここから富士山が見えます。','Koko kara Fujisan ga miemasu.','Stąd widać górę Fuji.'),
+ W5('目','め','me','oko','目が疲れました。','Me ga tsukaremashita.','Zmęczyły mi się oczy.'),
+ W5('速い','はやい','hayai','szybki','この電車は速いです。','Kono densha wa hayai desu.','Ten pociąg jest szybki.'),
+ W5('動き','うごき','ugoki','ruch','ダンスの動きを覚えました。','Dansu no ugoki o oboemashita.','Zapamiętałem ruchy tańca.'),
+ W5('気をつけて','きをつけて','ki o tsukete','uważaj!','気をつけて帰ってください。','Ki o tsukete kaette kudasai.','Bezpiecznego powrotu! (uważaj w drodze)')]},
+{id:'boruto',anime:'Boruto: Naruto Next Generations',aj:'BORUTO-ボルト-',title:'„Jaki jest twój tata?” (odc. 129)',info:'Młody Naruto pyta Boruto o ojca, nie wiedząc, że chodzi o niego samego.',yt:'kiK5Gdh1Y1k',ch:'Crunchyroll',words:[
+ W5('お父さん','おとうさん','otōsan','tata (czyjś / zwracając się)','お父さんはどんな人ですか。','Otōsan wa donna hito desu ka.','Jakim człowiekiem jest twój tata?'),
+ W5('どんな','どんな','donna','jaki, jakiego rodzaju','どんな音楽が好きですか。','Donna ongaku ga suki desu ka.','Jaką muzykę lubisz?'),
+ W5('忙しい','いそがしい','isogashii','zajęty','今週はとても忙しいです。','Konshū wa totemo isogashii desu.','W tym tygodniu jestem bardzo zajęty.'),
+ W5('優しい','やさしい','yasashii','miły, łagodny','先生はとても優しいです。','Sensei wa totemo yasashii desu.','Nauczyciel jest bardzo miły.'),
+ W5('尊敬する','そんけいする','sonkei suru','szanować, podziwiać','わたしは父を尊敬しています。','Watashi wa chichi o sonkei shite imasu.','Podziwiam swojego tatę.')]},
+{id:'aot',anime:'Attack on Titan',aj:'進撃の巨人',title:'Pościg Leviego na sprzęcie 3D',info:'Żandarmeria porywa Erena i Historię, a Levi rusza w pościg po dachach.',yt:'hsVGCQwjFnc',ch:'Crunchyroll',words:[
+ W5('逃げる','にげる','nigeru','uciekać','猫が逃げました。','Neko ga nigemashita.','Kot uciekł.'),
+ W5('追いかける','おいかける','oikakeru','gonić','犬がボールを追いかけています。','Inu ga bōru o oikakete imasu.','Pies goni piłkę.'),
+ W5('急ぐ','いそぐ','isogu','śpieszyć się','急いでください。時間がありません。','Isoide kudasai. Jikan ga arimasen.','Proszę się pospieszyć. Nie ma czasu.'),
+ W5('危ない','あぶない','abunai','niebezpieczny; uwaga!','危ない！車が来ます！','Abunai! Kuruma ga kimasu!','Uwaga! Jedzie samochód!'),
+ W5('屋根','やね','yane','dach','屋根の上に猫がいます。','Yane no ue ni neko ga imasu.','Na dachu jest kot.')]},
+{id:'blackclover',anime:'Black Clover',aj:'ブラッククローバー',title:'„Jak masz na imię?” (odc. 170)',info:'Asta zaprzyjaźnia się z diabłem i nadaje mu imię Liebe.',yt:'t6gJ3Q4eeu4',ch:'Crunchyroll',words:[
+ W5('名前','なまえ','namae','imię, nazwa','名前を教えてください。','Namae o oshiete kudasai.','Proszę mi podać swoje imię.'),
+ W5('呼ぶ','よぶ','yobu','wołać, nazywać','マルちゃんと呼んでください。','Maru-chan to yonde kudasai.','Mów mi Maru-chan.'),
+ W5('悪魔','あくま','akuma','diabeł','このケーキは悪魔の味です。','Kono kēki wa akuma no aji desu.','To ciasto jest diabelnie dobre. (żartem)'),
+ W5('契約','けいやく','keiyaku','umowa, kontrakt','アパートの契約をしました。','Apāto no keiyaku o shimashita.','Podpisałem umowę na mieszkanie.'),
+ W5('仲良く','なかよく','nakayoku','w zgodzie, przyjaźnie','みんなと仲良くしたいです。','Minna to nakayoku shitai desu.','Chcę się dogadywać ze wszystkimi.')]}];
+ASC.forEach(a=>{a.wl='Słowa do tej sceny';a.src=a.anime;a.words.forEach((w,i)=>{w.id='x:as:'+a.id+':'+i;w.src=a})});
+
+/* ---- PIOSENKI: openingi anime ---- */
+const AOPS=[
+{id:'sao',anime:'Sword Art Online',aj:'ソードアート・オンライン',song:'crossing field',artist:'LiSA',yt:'Y4kfe8R1Iqs',ch:'アニプレックス チャンネル (Aniplex)',kind:'opening bez napisów',words:[
+ W5('剣','けん','ken','miecz','この剣は重いですね。','Kono ken wa omoi desu ne.','Ten miecz jest ciężki, prawda?'),
+ W5('ゲーム','げーむ','gēmu','gra','毎晩ゲームをします。','Maiban gēmu o shimasu.','Co wieczór gram w gry.'),
+ W5('世界','せかい','sekai','świat','世界を旅行したいです。','Sekai o ryokō shitai desu.','Chcę podróżować po świecie.'),
+ W5('勇者','ゆうしゃ','yūsha','bohater (śmiałek)','彼は本当の勇者です。','Kare wa hontō no yūsha desu.','On jest prawdziwym bohaterem.'),
+ W5('ログイン','ろぐいん','roguin','logowanie','パスワードを忘れて、ログインできません。','Pasuwādo o wasurete, roguin dekimasen.','Zapomniałem hasła i nie mogę się zalogować.')]},
+{id:'onepiece',anime:'One Piece',aj:'ワンピース',song:'ウィーアー! (We Are!)',artist:'きただにひろし',yt:'YoeP9w5UIlg',ch:'ONE PIECE Official - ENG (Toei)',kind:'opening',words:[
+ W5('海賊','かいぞく','kaizoku','pirat','子供のとき、海賊が好きでした。','Kodomo no toki, kaizoku ga suki deshita.','W dzieciństwie lubiłem piratów.'),
+ W5('海','うみ','umi','morze','夏休みに海へ行きます。','Natsuyasumi ni umi e ikimasu.','W wakacje jadę nad morze.'),
+ W5('船','ふね','fune','statek','船で島へ行きました。','Fune de shima e ikimashita.','Popłynąłem statkiem na wyspę.'),
+ W5('宝','たから','takara','skarb','この写真はわたしの宝です。','Kono shashin wa watashi no takara desu.','To zdjęcie jest moim skarbem.'),
+ W5('仲間','なかま','nakama','towarzysze, drużyna','仲間と一緒に頑張ります。','Nakama to issho ni ganbarimasu.','Staram się razem z kolegami.')]},
+{id:'dandadan',anime:'Dandadan',aj:'ダンダダン',song:'オトノケ (Otonoke)',artist:'Creepy Nuts',yt:'Pz04moVKyHY',ch:'Creepy Nuts (kanał oficjalny)',kind:'teledysk z animacją',words:[
+ W5('幽霊','ゆうれい','yūrei','duch','幽霊を信じますか。','Yūrei o shinjimasu ka.','Wierzysz w duchy?'),
+ W5('宇宙人','うちゅうじん','uchūjin','kosmita','宇宙人はいると思います。','Uchūjin wa iru to omoimasu.','Myślę, że kosmici istnieją.'),
+ W5('信じる','しんじる','shinjiru','wierzyć','わたしはあなたを信じています。','Watashi wa anata o shinjite imasu.','Wierzę w ciebie.'),
+ W5('不思議','ふしぎ','fushigi','tajemniczy, dziwny','不思議な話ですね。','Fushigi na hanashi desu ne.','To dziwna historia, prawda?'),
+ W5('高校生','こうこうせい','kōkōsei','licealista','弟は高校生です。','Otōto wa kōkōsei desu.','Mój młodszy brat jest licealistą.')]},
+{id:'deathnote',anime:'Death Note',aj:'デスノート',song:'the WORLD',artist:'ナイトメア (NIGHTMARE)',yt:'D7MMMNTQ7H0',ch:'NIGHTMARE (kanał oficjalny)',kind:'teledysk',words:[
+ W5('死神','しにがみ','shinigami','bóg śmierci','死神の話は怖いです。','Shinigami no hanashi wa kowai desu.','Historie o bogach śmierci są straszne.'),
+ W5('正義','せいぎ','seigi','sprawiedliwość','正義は大切です。','Seigi wa taisetsu desu.','Sprawiedliwość jest ważna.'),
+ W5('探偵','たんてい','tantei','detektyw','探偵の小説が好きです。','Tantei no shōsetsu ga suki desu.','Lubię powieści detektywistyczne.'),
+ W5('書く','かく','kaku','pisać','ここに名前を書いてください。','Koko ni namae o kaite kudasai.','Proszę tu wpisać swoje imię.'),
+ W5('秘密','ひみつ','himitsu','tajemnica','これは秘密ですよ。','Kore wa himitsu desu yo.','To tajemnica, dobrze?')]},
+{id:'fma',anime:'Fullmetal Alchemist: Brotherhood',aj:'鋼の錬金術師',song:'again',artist:'YUI',yt:'MLfMrBfqCu8',ch:'YUIVEVO (kanał oficjalny)',kind:'teledysk (krótka wersja)',words:[
+ W5('兄弟','きょうだい','kyōdai','rodzeństwo, bracia','兄弟はいますか。','Kyōdai wa imasu ka.','Masz rodzeństwo?'),
+ W5('兄','あに','ani','(mój) starszy brat','兄は東京に住んでいます。','Ani wa Tōkyō ni sunde imasu.','Mój starszy brat mieszka w Tokio.'),
+ W5('弟','おとうと','otōto','(mój) młodszy brat','弟と一緒に勉強します。','Otōto to issho ni benkyō shimasu.','Uczę się razem z młodszym bratem.'),
+ W5('錬金術','れんきんじゅつ','renkinjutsu','alchemia','錬金術は昔の科学です。','Renkinjutsu wa mukashi no kagaku desu.','Alchemia to dawna nauka.'),
+ W5('約束','やくそく','yakusoku','obietnica, umówione spotkanie','明日、友達と約束があります。','Ashita, tomodachi to yakusoku ga arimasu.','Jutro jestem umówiony z kolegą.')]},
+{id:'mha',anime:'Boku no Hero Academia',aj:'僕のヒーローアカデミア',song:'THE DAY',artist:'ポルノグラフィティ',yt:'txrgNDIK2pM',ch:'ジャンプチャンネル (Shueisha)',kind:'JUMP MV',words:[
+ W5('ヒーロー','ひーろー','hīrō','bohater (superbohater)','子供のとき、ヒーローになりたかったです。','Kodomo no toki, hīrō ni naritakatta desu.','W dzieciństwie chciałem zostać bohaterem.'),
+ W5('助ける','たすける','tasukeru','pomagać, ratować','困ったとき、友達が助けてくれました。','Komatta toki, tomodachi ga tasukete kuremashita.','Gdy miałem kłopot, pomógł mi kolega.'),
+ W5('個性','こせい','kosei','indywidualność (w anime: moc)','彼は個性が強いです。','Kare wa kosei ga tsuyoi desu.','On ma silną osobowość.'),
+ W5('夢','ゆめ','yume','marzenie, sen','わたしの夢は日本へ行くことです。','Watashi no yume wa Nihon e iku koto desu.','Moim marzeniem jest pojechać do Japonii.'),
+ W5('学校','がっこう','gakkō','szkoła','学校は九時に始まります。','Gakkō wa kuji ni hajimarimasu.','Szkoła zaczyna się o dziewiątej.')]},
+{id:'opm',anime:'One Punch Man',aj:'ワンパンマン',song:'THE HERO !!',artist:'JAM Project',yt:'QImBolnTVH8',ch:'Lantis Global Channel / JAM Project (kanał oficjalny)',kind:'teledysk',words:[
+ W5('強い','つよい','tsuyoi','silny; mocny','このコーヒーはちょっと強いです。','Kono kōhii wa chotto tsuyoi desu.','Ta kawa jest trochę mocna.'),
+ W5('一撃','いちげき','ichigeki','jeden cios','一撃で勝ちました。','Ichigeki de kachimashita.','Wygrał jednym ciosem.'),
+ W5('趣味','しゅみ','shumi','hobby','趣味は何ですか。','Shumi wa nan desu ka.','Jakie masz hobby?'),
+ W5('怪人','かいじん','kaijin','potwór (w anime)','怪人の映画を見ました。','Kaijin no eiga o mimashita.','Obejrzałem film o potworach.'),
+ W5('つまらない','つまらない','tsumaranai','nudny','この映画はつまらなかったです。','Kono eiga wa tsumaranakatta desu.','Ten film był nudny.')]},
+{id:'naruto',anime:'Naruto Shippūden',aj:'NARUTO -ナルト- 疾風伝',song:'ブルーバード (Blue Bird)',artist:'いきものがかり',yt:'4VEbOetco0Q',ch:'ジャンプチャンネル (Shueisha)',kind:'JUMP MV',words:[
+ W5('忍者','にんじゃ','ninja','ninja','忍者の博物館へ行きました。','Ninja no hakubutsukan e ikimashita.','Byłem w muzeum ninja.'),
+ W5('鳥','とり','tori','ptak','朝、鳥の声が聞こえます。','Asa, tori no koe ga kikoemasu.','Rano słychać ptaki.'),
+ W5('空','そら','sora','niebo','今日は空がきれいですね。','Kyō wa sora ga kirei desu ne.','Dziś niebo jest piękne, prawda?'),
+ W5('友達','ともだち','tomodachi','przyjaciel','友達と映画を見ました。','Tomodachi to eiga o mimashita.','Obejrzałem film z przyjacielem.'),
+ W5('あきらめない','あきらめない','akiramenai','nie poddawać się','難しいけど、あきらめません。','Muzukashii kedo, akiramemasen.','To trudne, ale się nie poddam.')]},
+{id:'boruto',anime:'Boruto',aj:'BORUTO-ボルト-',song:'BAKU',artist:'いきものがかり',yt:'68u2bex-zNo',ch:'ジャンプチャンネル (Shueisha)',kind:'JUMP MV',words:[
+ W5('父','ちち','chichi','(mój) ojciec','父は会社員です。','Chichi wa kaishain desu.','Mój tata jest pracownikiem firmy.'),
+ W5('息子','むすこ','musuko','syn','息子さんは何歳ですか。','Musuko-san wa nansai desu ka.','Ile lat ma Pana/Pani syn?'),
+ W5('任務','にんむ','ninmu','misja, zadanie','これは大切な任務です。','Kore wa taisetsu na ninmu desu.','To ważne zadanie.'),
+ W5('新しい','あたらしい','atarashii','nowy','新しい携帯を買いました。','Atarashii keitai o kaimashita.','Kupiłem nową komórkę.'),
+ W5('世代','せだい','sedai','pokolenie','新しい世代の音楽ですね。','Atarashii sedai no ongaku desu ne.','To muzyka nowego pokolenia, prawda?')]},
+{id:'aot',anime:'Attack on Titan',aj:'進撃の巨人',song:'紅蓮の弓矢 (Guren no Yumiya)',artist:'Linked Horizon',yt:'AW5_k_Cf4wM',ch:'Attack on Titan Official',kind:'opening bez napisów',words:[
+ W5('巨人','きょじん','kyojin','olbrzym','あの選手は巨人みたいに大きいです。','Ano senshu wa kyojin mitai ni ōkii desu.','Tamten zawodnik jest wielki jak olbrzym.'),
+ W5('壁','かべ','kabe','ściana, mur','壁に絵があります。','Kabe ni e ga arimasu.','Na ścianie wisi obraz.'),
+ W5('自由','じゆう','jiyū','wolność; wolny','週末は自由な時間があります。','Shūmatsu wa jiyū na jikan ga arimasu.','W weekend mam wolny czas.'),
+ W5('戦う','たたかう','tatakau','walczyć','病気と戦っています。','Byōki to tatakatte imasu.','Walczy z chorobą.'),
+ W5('外','そと','soto','na zewnątrz','外は寒いですよ。','Soto wa samui desu yo.','Na zewnątrz jest zimno.')]},
+{id:'blackclover',anime:'Black Clover',aj:'ブラッククローバー',song:'ハルカミライ (Haruka Mirai)',artist:'感覚ピエロ',yt:'_6KZI74zKfE',ch:'Crunchyroll (oficjalny dystrybutor)',kind:'opening',words:[
+ W5('魔法','まほう','mahō','magia','魔法が使えたらいいですね。','Mahō ga tsukaetara ii desu ne.','Fajnie byłoby umieć czarować.'),
+ W5('努力','どりょく','doryoku','wysiłek, staranie','毎日の努力が大切です。','Mainichi no doryoku ga taisetsu desu.','Ważny jest codzienny wysiłek.'),
+ W5('限界','げんかい','genkai','granica, limit','もう限界です。休みましょう。','Mō genkai desu. Yasumimashō.','Już nie mogę. Zróbmy przerwę.'),
+ W5('未来','みらい','mirai','przyszłość','未来の仕事について考えています。','Mirai no shigoto ni tsuite kangaete imasu.','Myślę o swojej przyszłej pracy.'),
+ W5('遠い','とおい','tōi','daleki','駅はここから遠いですか。','Eki wa koko kara tōi desu ka.','Czy dworzec jest stąd daleko?')]}];
+AOPS.forEach(a=>{a.wl='Słowa związane z serią';a.src=a.anime;a.words.forEach((w,i)=>{w.id='x:op:'+a.id+':'+i;w.src=a})});
+
+/* ---- PIOSENKI: J-POP ---- */
+const JPOP=[
+{id:'pretender',song:'Pretender',artist:'Official髭男dism',yt:'TQ8WlA2GXbk',ch:'Official髭男dism (kanał oficjalny)',info:'piosenka przewodnia filmu „Confidence Man JP”',words:[
+ W5('恋人','こいびと','koibito','ukochany/ukochana, para','恋人はいますか。','Koibito wa imasu ka.','Masz kogoś? (dziewczynę/chłopaka)'),
+ W5('運命','うんめい','unmei','przeznaczenie','これは運命ですね。','Kore wa unmei desu ne.','To chyba przeznaczenie.'),
+ W5('別れる','わかれる','wakareru','rozstać się','駅で友達と別れました。','Eki de tomodachi to wakaremashita.','Rozstałem się z kolegą na dworcu.'),
+ W5('映画','えいが','eiga','film','週末に映画を見ませんか。','Shūmatsu ni eiga o mimasen ka.','Może obejrzymy film w weekend?'),
+ W5('主題歌','しゅだいか','shudaika','piosenka przewodnia','このドラマの主題歌が好きです。','Kono dorama no shudaika ga suki desu.','Lubię piosenkę z tego serialu.')]},
+{id:'lemon',song:'Lemon',artist:'米津玄師 (Kenshi Yonezu)',yt:'SX_ViT4Ra7k',ch:'Kenshi Yonezu 米津玄師 (kanał oficjalny)',info:'piosenka przewodnia serialu „Unnatural”',words:[
+ W5('レモン','れもん','remon','cytryna','紅茶にレモンを入れますか。','Kōcha ni remon o iremasu ka.','Dodać cytrynę do herbaty?'),
+ W5('思い出','おもいで','omoide','wspomnienie','日本の旅行はいい思い出です。','Nihon no ryokō wa ii omoide desu.','Podróż do Japonii to piękne wspomnienie.'),
+ W5('苦い','にがい','nigai','gorzki','このコーヒーは苦いです。','Kono kōhii wa nigai desu.','Ta kawa jest gorzka.'),
+ W5('忘れる','わすれる','wasureru','zapomnieć','傘を忘れました。','Kasa o wasuremashita.','Zapomniałem parasola.'),
+ W5('ドラマ','どらま','dorama','serial','日本のドラマをよく見ます。','Nihon no dorama o yoku mimasu.','Często oglądam japońskie seriale.')]},
+{id:'hakujitsu',song:'白日 (Hakujitsu)',artist:'King Gnu',yt:'ony539T074w',ch:'King Gnu official YouTube channel',info:'piosenka przewodnia serialu „Innocence”',words:[
+ W5('白','しろ','shiro','biel, biały','白いシャツを買いました。','Shiroi shatsu o kaimashita.','Kupiłem białą koszulę.'),
+ W5('雪','ゆき','yuki','śnieg','明日は雪が降るそうです。','Ashita wa yuki ga furu sō desu.','Podobno jutro spadnie śnieg.'),
+ W5('冬','ふゆ','fuyu','zima','冬は寒いですが、好きです。','Fuyu wa samui desu ga, suki desu.','Zima jest zimna, ale ją lubię.'),
+ W5('許す','ゆるす','yurusu','wybaczyć','遅れてごめん。許して。','Okurete gomen. Yurushite.','Sorry za spóźnienie. Wybacz.'),
+ W5('間違える','まちがえる','machigaeru','pomylić się','電車を間違えました。','Densha o machigaemashita.','Pomyliłem pociągi.')]},
+{id:'shinjidai',song:'新時代 (Shin Jidai)',artist:'Ado',yt:'1FliVTcX8bQ',ch:'Ado (kanał oficjalny)',info:'piosenka Uty z filmu „ONE PIECE FILM RED”',words:[
+ W5('歌手','かしゅ','kashu','piosenkarz, piosenkarka','好きな歌手は誰ですか。','Suki na kashu wa dare desu ka.','Kto jest twoim ulubionym piosenkarzem?'),
+ W5('歌う','うたう','utau','śpiewać','カラオケで歌いましょう。','Karaoke de utaimashō.','Pośpiewajmy na karaoke.'),
+ W5('時代','じだい','jidai','epoka, czasy','時代が変わりました。','Jidai ga kawarimashita.','Czasy się zmieniły.'),
+ W5('ライブ','らいぶ','raibu','koncert','来月、ライブに行きます。','Raigetsu, raibu ni ikimasu.','W przyszłym miesiącu idę na koncert.'),
+ W5('声','こえ','koe','głos','きれいな声ですね。','Kirei na koe desu ne.','Ale piękny głos!')]},
+{id:'gunjo',song:'群青 (Gunjō)',artist:'YOASOBI',yt:'Y4nEEZwckuU',ch:'YOASOBI (kanał oficjalny)',info:'utwór zainspirowany mangą „Blue Period” o malowaniu',words:[
+ W5('青','あお','ao','niebieski','青い空が好きです。','Aoi sora ga suki desu.','Lubię niebieskie niebo.'),
+ W5('絵','え','e','obraz, rysunek','この絵はだれが描きましたか。','Kono e wa dare ga kakimashita ka.','Kto namalował ten obraz?'),
+ W5('描く','かく','kaku','rysować, malować','趣味は絵を描くことです。','Shumi wa e o kaku koto desu.','Moje hobby to rysowanie.'),
+ W5('才能','さいのう','sainō','talent','音楽の才能がありますね。','Ongaku no sainō ga arimasu ne.','Masz talent muzyczny!'),
+ W5('好き','すき','suki','lubić','好きなことを仕事にしたいです。','Suki na koto o shigoto ni shitai desu.','Chcę zrobić pracę z tego, co lubię.')]}];
+JPOP.forEach(a=>{a.wl='Słowa związane z piosenką';a.src=a.song+' — '+a.artist;a.words.forEach((w,i)=>{w.id='x:jp:'+a.id+':'+i;w.src=a})});
+
+/* zadania ze słów pod filmami */
+const vGens=(lists,cat)=>{const P=()=>lists.flatMap(a=>a.words);const tag=x=>x.src.anime||x.src.song;return[
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:`Co znaczy to słowo? (${tag(x)})`,q:`<div style="text-align:center">${jp(x.j,(x.k!==x.j?x.k+' · ':'')+x.r)}</div>`,say:x.j,opts:xOpts(x,P(),y=>y.pl).map(y=>({h:esc(y.pl),ok:y===x})),ans:`${x.j} (${x.k}, ${x.r}) — ${x.pl}`,sayAfter:1}},
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:'Posłuchaj. Co to za słowo?',q:'',play:x.j,opts:xOpts(x,P(),y=>y.pl).map(y=>({h:esc(y.pl),ok:y===x})),ans:`${x.j} (${x.r}) — ${x.pl}`}},
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:'Jak to powiesz po japońsku?',q:`<span class="pl">${esc(x.pl)}</span>`,opts:xOpts(x,P(),y=>y.j).map(y=>({h:jp(y.j,y.r),ok:y===x})),ans:`${x.j} (${x.k}, ${x.r}) — ${x.pl}`,sayAfter:x.j}},
+ ()=>{const x=pickW(P(),y=>y.id);return{kind:'choice',cat,keys:[x.id],title:'Jak to powiesz w codziennej rozmowie?',q:`<span class="pl">${esc(x.use.pl)}</span><small class="mute" style="display:block">Słowo: ${esc(x.j)} — ${esc(x.pl)}</small>`,opts:shuf([x,...distract(x,P(),3,y=>y.use.j)]).map(y=>({h:jp(y.use.j,y.use.r),ok:y===x})),ans:`${x.use.j} (${x.use.r}) — ${x.use.pl}`,sayAfter:x.use.j}},
+ ()=>{const x=pickW(P(),y=>y.id);const srcs=[...new Set(lists.map(tag2))];const t=tag2(x.src);const opts=shuf([t,...shuf(srcs.filter(s=>s!==t)).slice(0,3)]);return{kind:'choice',cat,keys:[x.id],title:'Skąd pochodzi to słowo?',q:`<div style="text-align:center">${jp(x.j,(x.k!==x.j?x.k+' · ':'')+x.r)}</div><small class="mute" style="display:block;text-align:center">${esc(x.pl)}</small>`,opts:opts.map(s=>({h:esc(s),ok:s===t})),ans:`${x.j} — ${t}`,sayAfter:x.j}}]};
+const tag2=a=>a.anime?(a.song?a.anime+' (opening)':a.anime):a.song+' — '+a.artist;
+
+/* zadania z konwertera */
+XG.jAnswer=()=>{const m=mkMath();return{kind:'jmath',mode:'answer',cat:'x-num',keys:['x:j:'+m.o],m,title:'Podaj wynik po japońsku',q:`<div style="text-align:center">${jp(m.kq,m.jq)}</div>`,say:m.say.replace(/は\d+です$/,'は？'),ans:`${m.k} — ${m.j} (${m.eq})`,sayAfter:m.say}};
+XG.jWrite=()=>{const m=mkMath();return{kind:'jmath',mode:'write',cat:'x-num',keys:['x:j:'+m.o],m,title:'Zapisz całe działanie po japońsku',q:`<span class="big" style="font-size:44px">${m.a} ${m.o} ${m.b} = ?</span>`,ans:`${m.k} — ${m.j} (${m.r})`,sayAfter:m.say}};
+
 const XMODS=[
  {id:'x-facts',g:'旅',n:'Ciekawostki',d:'Japonia i jej kultura',gens:[XG.fact]},
  {id:'x-kanji',g:'漢',n:'Kanji',d:`${KJ.length} podstawowych znaków`,gens:[XG.kMean,XG.kMean,XG.kPick,XG.kWord,XG.kDraw]},
- {id:'x-num',g:'数',n:'Liczby i matma',d:'liczenie, 足す・引く・掛ける・割る',gens:[XG.nRead,XG.nListen,XG.mSolve,XG.mSolve,XG.mSay,XG.mListen]},
+ {id:'x-num',g:'数',n:'Liczby i matma',d:'liczenie, 足す・引く・掛ける・割る',gens:[XG.nRead,XG.nListen,XG.mSolve,XG.mSay,XG.mListen,XG.jAnswer,XG.jAnswer,XG.jWrite,XG.jWrite]},
  {id:'x-slang',g:'俗',n:'Slang',d:'luźny japoński na co dzień',gens:listGens(SLANG,'x-slang','slangiem')},
- {id:'x-anime',g:'絵',n:'Anime',d:'zwroty, które usłyszysz w anime',gens:listGens(ANIME,'x-anime','jak w anime')},
- {id:'x-song',g:'歌',n:'Piosenki',d:'słowa z japońskich piosenek',gens:listGens(SONGW,'x-song','w piosence')}];
+ {id:'x-anime',g:'絵',n:'Anime',d:'sceny z anime i słowa do codziennej rozmowy',gens:[...vGens(ASC,'x-anime'),...vGens(ASC,'x-anime'),...sceneGens('anime','x-anime'),...listGens(ANIME,'x-anime','jak w anime')]},
+ {id:'x-song',g:'歌',n:'Piosenki',d:'openingi anime, J-POP i piosenki ludowe',gens:[...vGens([...AOPS,...JPOP],'x-song'),...vGens([...AOPS,...JPOP],'x-song'),...sceneGens('song','x-song'),...listGens(SONGW,'x-song','w piosence')]}];
 
-if(typeof document==='undefined'){globalThis.__T={XG,XMODS,numJ,mkMath,KJ,FACTS,G,GENS,EXAM,sent,variant,TK,V,daily,sJ,sR,sK,canon,expand,agree,KANA,TPL};}
+if(typeof document==='undefined'){globalThis.__T={jparse,SCENES,XG,XMODS,numJ,mkMath,KJ,FACTS,G,GENS,EXAM,sent,variant,TK,V,daily,sJ,sR,sK,canon,expand,agree,KANA,TPL};}
 else{
 /* ================= UI ================= */
 const app=document.getElementById('app');
@@ -1041,7 +1359,7 @@ const app=document.getElementById('app');
 const FIREBASE_CONFIG={apiKey:'AIzaSyDkBxVQ4D_5IXKywEW27iBRgfMOSHelcKI',authDomain:'nihongo-sprint.firebaseapp.com',projectId:'nihongo-sprint',storageBucket:'nihongo-sprint.firebasestorage.app',messagingSenderId:'186317673070',appId:'1:186317673070:web:1dbf201493a0b901f50c7f'}; // null = bez logowania
 const LOGIN_MS=false; // true po skonfigurowaniu dostawcy Microsoft w Firebase (patrz README)
 const ALLOWED_DOMAIN='pjwstk.edu.pl';
-const TERMS_V='1.0'; // podbij przy zmianie Warunków usługi / korzystania — użytkownicy zaakceptują je ponownie
+const TERMS_V='1.2'; // podbij przy zmianie Warunków usługi / korzystania — użytkownicy zaakceptują je ponownie
 const LEGAL=`<a href="warunki-uslugi.html" target="_blank" rel="noopener">Warunki usługi</a> i <a href="warunki-korzystania.html" target="_blank" rel="noopener">Warunki korzystania</a>`;
 let FB=null,user=null,pushT=null,syncMsg='',loginErr='',deleting=false;
 const mailOf=u=>(u&&(u.email||(u.providerData||[]).map(p=>p.email).find(Boolean)))||'';
@@ -1112,8 +1430,8 @@ function home(){top.style.display='';header();st.vgroup='';
 
 /* ---- ekran modułu dodatkowego ---- */
 const XTIPS={
-'x-song':['Wybierz piosenkę, którą lubisz, i znajdź jej tekst w oficjalnym źródle — na stronie wykonawcy, w serwisie streamingowym z funkcją tekstów albo w książeczce płyty.','Najpierw słuchaj i wyłapuj słowa z listy poniżej. Potem czytaj tekst w kanie i śpiewaj razem z nagraniem (shadowing).','Piosenki używają poetyckiego języka (np. 君 zamiast あなた) — to normalne, w rozmowie mów prościej.','Aplikacja nie zawiera tekstów piosenek — tylko pojedyncze, częste słowa.'],
-'x-anime':['Oglądaj legalnie, najlepiej z japońskimi napisami albo najpierw z polskimi, a potem bez.','Zwracaj uwagę, kto do kogo mówi: postacie często używają mowy potocznej (おれ, おまえ), której nie użyjesz wobec wykładowcy.','Powtarzaj krótkie kwestie na głos — to dobry trening wymowy i intonacji.','Grzeczną formę z zajęć (です・ます) usłyszysz u nauczycieli, sprzedawców i w rozmowach z nieznajomymi.'],
+'x-song':['Na górze są oficjalne openingi z 11 anime i teledyski J-POP z kanałów artystów. Pod każdym filmem znajdziesz słowa związane z utworem i przykład ich użycia w codziennej rozmowie.','Tekstów współczesnych piosenek aplikacja nie zawiera, bo są chronione prawem autorskim. Jeśli chcesz śpiewać, znajdź tekst w oficjalnym źródle, np. na stronie wykonawcy albo w serwisie streamingowym z tekstami.','Najpierw słuchaj i wyłapuj słowa z listy pod filmem. Potem czytaj tekst i śpiewaj razem z nagraniem (shadowing).','Piosenki używają poetyckiego języka (np. 君 zamiast あなた) — w rozmowie mów prościej.','Niżej są piosenki ludowe i dawne (domena publiczna) z pełnymi napisami. „Odtwórz tekst” czyta je linijka po linijce.'],
+'x-anime':['Każda scena pochodzi z oficjalnego kanału (np. Crunchyroll, Aniplex, VIZ) i ładuje się dopiero po kliknięciu. Klipy Crunchyroll mają zwykle japoński dźwięk i angielskie napisy.','Pod sceną są słowa związane z tym, co się w niej dzieje: japoński zapis (kana lub rōmaji — wg ustawień), tłumaczenie i zdanie do codziennej rozmowy. To nie transkrypcja dialogów — tych aplikacja nie przepisuje.','Oglądając, spróbuj wyłapać te słowa lub ich formy. Potem powtórz na głos zdanie z rozmowy.','Postacie często mówią potocznie (おれ, おまえ) — wobec wykładowcy używaj form です・ます z przykładów.','Na dole zostały krótkie dialogi napisane do nauki, z pełnymi napisami i odtwarzaniem.'],
 'x-slang':['Slang to język kolegów — nie używaj go w rozmowie z wykładowcą, w pracy ani z nieznajomymi.','Wiele słów zmienia znaczenie zależnie od tonu (np. やばい może znaczyć „super” albo „fatalnie”).','Część to slang internetowy (草, ぴえん) — w mowie rzadziej spotykany.'],
 'x-num':['Liczby 4, 7 i 9 mają dwa czytania: よん/し, なな/しち, きゅう/く. W liczeniu najczęściej mówi się よん, なな, きゅう.','Uważaj na zmiany brzmienia: 300 さんびゃく, 600 ろっぴゃく, 800 はっぴゃく, 3000 さんぜん, 8000 はっせん.','Działania: A 足す B (dodać), A 引く B (odjąć), A 掛ける B (razy), A 割る B (podzielić), a wynik po は: 二足す三は五 (ni tasu san wa go).'],
 'x-kanji':['Kanji mają czytania on (pochodzenia chińskiego, w słowniku wielkimi literami) i kun (japońskie).','W słowach złożonych z kilku kanji zwykle używa się czytania on (学校 gakkō), a z jednym kanji i końcówką w kanie — kun (食べる taberu).','Rysuj znaki w kolejności: z góry na dół, od lewej do prawej.'],
@@ -1122,14 +1440,34 @@ function xmod(id){top.style.display='none';const m=XMODS.find(x=>x.id===id);let 
  const row=(a,b,say)=>`<button data-sv="${esc(say)}"><span>${a}</span><span>${b}</span></button>`;
  if(id==='x-kanji')list=`<div class="kgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${KJ.map(k=>`<button data-sv="${esc(k.ex)}" title="${esc(k.pl)}"><span class="kf">${k.k}</span><small>${esc(k.pl.split(',')[0])}</small></button>`).join('')}</div><p class="mute" style="font-size:14px">Dotknij znaku, aby usłyszeć przykładowe słowo. Szczegóły zobaczysz w ćwiczeniach.</p><div class="vl" style="margin-top:8px">${KJ.map(k=>row(`<span class="jp kf">${k.k}</span><small class="ro">on: ${esc(k.on)} · kun: ${esc(k.kun)}</small>`,`${esc(k.pl)}<small class="ro">${esc(k.ex)} ${esc(k.exj)} — ${esc(k.expl)}</small>`,k.ex)).join('')}</div>`;
  else if(id==='x-num'){const ex=[0,1,2,3,4,5,6,7,8,9,10,11,20,40,70,90,100,300,600,800,1000,3000,8000,2026];list=`<div class="vl">${ex.map(n=>{const c=numJ(n);return row(`<b>${n}</b> <span class="kf">${c.k}</span>`,jp(c.j,c.r),String(n))}).join('')}${Object.entries(OPS).map(([o,v])=>row(`<b>${o}</b> <span class="kf">${v[0]}</span>`,jp(v[1],v[2]),v[0])).join('')}</div>`}
+ if(id==='x-num')list=`<div class="gr jconv"><h3>Konwerter: japoński → działanie</h3><div class="jprev" id="cvp">${jPreview({empty:1})}</div><input id="cvi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. にたすさんはご · 二足す三は五 · ni tasu san wa go"><div class="jsent" id="cvs"></div><div class="chips" style="margin-top:8px">${['にたすさんはご','じゅうにかけるさんはさんじゅうろく','百引く三十五は六十五','hachijuu waru yon wa nijuu','さんびゃくたすろっぴゃくは'].map(e=>`<button data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div><small class="mute">Wpisz działanie kaną, kanji lub rōmaji. Aplikacja pokaże je cyframi i sprawdzi wynik po は.</small></div>`+list;
  else if(id==='x-facts')list=`<div class="vl">${FACTS.map(f=>`<div class="gr" style="margin:0"><h3>${esc(f.q)}</h3><p><b>${esc(f.a)}</b></p><p class="mute">${esc(f.info)}</p></div>`).join('')}</div>`;
- else{const L=id==='x-slang'?SLANG:id==='x-anime'?ANIME:SONGW;list=`<div class="vl">${L.map(x=>row(`<span class="jp kf">${esc(x.k||x.j)}</span><small class="ro">${esc(x.k?x.j+' · '+x.r:x.r)}</small>`,esc(x.pl),x.k||x.j)).join('')}</div>`}
+ else{const L=id==='x-slang'?SLANG:id==='x-anime'?ANIME:SONGW;const type=id==='x-song'?'song':id==='x-anime'?'anime':null;
+  const note='<p class="mute" style="font-size:13px;margin:0 2px 10px">Filmy pochodzą z oficjalnych kanałów właścicieli praw lub dystrybutorów i ładują się dopiero po kliknięciu. Słowa pod filmem możesz odsłuchać dotknięciem. Zapis (kana / rōmaji) zmienisz w ustawieniach.</p>';
+  if(type==='anime')list=`<p class="sec" style="margin:4px 2px 8px">Sceny z anime</p>${note}`+ASC.map(a=>vidCard(a,`${esc(a.anime)} <span class="kf" style="font-size:15px;color:var(--mute)">${esc(a.aj)}</span>`,`<b>${esc(a.title)}</b><br>${esc(a.info)}`)).join('')+`<p class="sec" style="margin:18px 2px 8px">Dialogi ćwiczeniowe (napisane do nauki)</p>`;
+  if(type==='song')list=`<p class="sec" style="margin:4px 2px 8px">Openingi anime</p>${note}`+AOPS.map(a=>vidCard(a,`${esc(a.anime)} <span class="kf" style="font-size:15px;color:var(--mute)">${esc(a.aj)}</span>`,`${esc(a.song)} — ${esc(a.artist)} · ${esc(a.kind)}`)).join('')+`<p class="sec" style="margin:18px 2px 8px">J-POP</p>`+JPOP.map(a=>vidCard(a,`<span class="kf">${esc(a.song)}</span>`,`${esc(a.artist)} · ${esc(a.info)}`)).join('')+`<p class="sec" style="margin:18px 2px 8px">Piosenki ludowe z tekstem (domena publiczna)</p>`;
+  if(type)list+=SCENES.filter(s=>s.type===type).map(sc=>`<div class="scene-c" data-sc="${sc.id}"><h3>${esc(sc.title)}</h3><p class="mute" style="margin:2px 0 8px;font-size:14px">${esc(sc.info)}</p>${/^[\w-]{11}$/.test(sc.yt)?`<div class="yt" data-yt="${sc.yt}" data-s="${sc.start|0}" data-e="${sc.end|0}"><button class="ytb">▶ Załaduj fragment z YouTube</button><small>Odtwarzacz YouTube (youtube-nocookie.com) załaduje się dopiero po kliknięciu.</small></div>`:''}<button class="play scp">▶ Odtwórz tekst</button><div class="lines">${sc.lines.map((l,i)=>`<div class="ln" data-i="${i}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}<div class="lj kf" data-sv="${esc(l.j)}">${esc(l.j)}</div><div class="lk">${esc(l.k)}</div><div class="lr">${esc(l.r)}</div><div class="lp">${esc(l.pl)}</div><details><summary>W prawdziwej rozmowie</summary><div class="kf lu" data-sv="${esc(l.use.j)}">${esc(l.use.j)}</div><div class="lr">${esc(l.use.r)}</div><div class="lp">${esc(l.use.pl)}</div></details></div>`).join('')}</div></div>`).join('')+`<p class="sec" style="margin:18px 2px 8px">${type==='song'?'Częste słowa z piosenek':'Częste zwroty z anime'}</p>`;
+  list+=`<div class="vl">${L.map(x=>row(`<span class="jp kf">${esc(x.k||x.j)}</span><small class="ro">${esc(x.k?x.j+' · '+x.r:x.r)}</small>`,esc(x.pl),x.k||x.j)).join('')}</div>`}
  app.innerHTML=`<div class="bar-run"><button class="x" id="back" aria-label="Wróć">←</button><b style="flex:1">${esc(m.n)}</b><span class="xtag">dodatek</span></div>
  <div class="gr"><h3>${esc(m.d)}</h3>${(XTIPS[id]||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<p class="mute" style="font-size:13px">Ten moduł nie wlicza się do gotowości, treningu dnia ani egzaminu próbnego.</p></div>
  <button class="xgo" id="xgo">${id==='x-facts'?'Quiz z ciekawostek (10 pytań)':'Ćwicz (10 zadań)'}</button>
  <p class="sec" style="margin:16px 2px 8px">${id==='x-facts'?'Wszystkie ciekawostki':'Materiał'}</p>${list}`;
  app.querySelector('#back').onclick=home;app.querySelector('#xgo').onclick=()=>run({title:m.n,n:10,gen:()=>R(m.gens)(),x:id});
- app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>say(b.dataset.sv));window.scrollTo(0,0)}
+ app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>say(b.dataset.sv));
+ const cvi=app.querySelector('#cvi');if(cvi){const upd=()=>{const r=jparse(cvi.value);app.querySelector('#cvp').innerHTML=jPreview(r);const js=!r.err&&!r.empty&&r.ops.length?jSentence(r):null;app.querySelector('#cvs').innerHTML=js?`<span class="kf">${esc(js.k)}</span><small class="ro">${esc(js.j)} · ${esc(js.r)}</small><button class="play" data-say="${esc(r.nums.map((n,j)=>(j?OPS[r.ops[j-1]][0]:'')+n).join('')+'は'+r.value+'です')}">▶ wymowa poprawnego zdania</button>`:'';const pb=app.querySelector('#cvs [data-say]');if(pb)pb.onclick=()=>say(pb.dataset.say)};cvi.oninput=upd;app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{cvi.value=b.dataset.ex;upd()})}
+ app.querySelectorAll('.yt .ytb').forEach(b=>b.onclick=()=>{const w=b.parentElement,id=w.dataset.yt;w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${+w.dataset.s?'&start='+w.dataset.s:''}${+w.dataset.e?'&end='+w.dataset.e:''}" title="Fragment z YouTube" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`});
+ app.querySelectorAll('.scp').forEach(b=>b.onclick=()=>playScene(b.closest('.scene-c'),b));
+ window.scrollTo(0,0)}
+let scRun=0;
+function playScene(el,btn){const sc=SCENES.find(s=>s.id===el.dataset.sc);const my=++scRun;const rows=[...el.querySelectorAll('.ln')];
+ if(btn.dataset.on){btn.dataset.on='';btn.textContent='▶ Odtwórz tekst';try{speechSynthesis.cancel()}catch(e){}rows.forEach(r=>r.classList.remove('on'));return}
+ document.querySelectorAll('.scp').forEach(x=>{x.dataset.on='';x.textContent='▶ Odtwórz tekst'});document.querySelectorAll('.ln.on').forEach(r=>r.classList.remove('on'));
+ btn.dataset.on='1';btn.textContent='■ Zatrzymaj';try{speechSynthesis.cancel()}catch(e){}
+ const who=[...new Set(sc.lines.map(l=>l.who).filter(Boolean))];
+ const step=i=>{if(my!==scRun)return;rows.forEach(r=>r.classList.remove('on'));if(i>=sc.lines.length){btn.dataset.on='';btn.textContent='▶ Odtwórz tekst';return}
+  rows[i].classList.add('on');rows[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+  try{const u=new SpeechSynthesisUtterance(sc.lines[i].j);u.lang='ja-JP';const v=voices.find(v=>v.name===st.voice)||voices[0];if(v)u.voice=v;u.rate=st.rate*(sc.type==='song'?.85:1);u.pitch=who.length>1&&who.indexOf(sc.lines[i].who)===1?1.35:1;u.onend=()=>setTimeout(()=>step(i+1),350);u.onerror=()=>setTimeout(()=>step(i+1),350);speechSynthesis.speak(u)}catch(e){setTimeout(()=>step(i+1),1500)}};
+ step(0)}
 
 /* ---- sesja ---- */
 let ses=null;
@@ -1143,7 +1481,7 @@ function render(){const t=ses.task,c=ses.cfg;
  app.querySelector('#quit').onclick=()=>{if(ses.i>0)done();else home()};
  const pl=app.querySelector('#pl');if(pl){pl.onclick=()=>say(t.play);setTimeout(()=>say(t.play),250)}
  const pl2=app.querySelector('#pl2');if(pl2)pl2.onclick=()=>say(t.say);
- ({choice:rChoice,type:rType,tiles:rTiles,draw:rDraw,speak:rSpeak})[t.kind](t);window.scrollTo(0,0)}
+ ({choice:rChoice,type:rType,tiles:rTiles,draw:rDraw,speak:rSpeak,jmath:rJMath})[t.kind](t);window.scrollTo(0,0)}
 const act=(html)=>{app.querySelector('#act').innerHTML=html};
 function finish(ok,extra){const t=ses.task;if(ses.answered)return;ses.answered=true;bump(t.keys,ok);acc(t.cat,ok);if(ok)ses.ok++;else ses.mist.push(t.ans);
  const d=todayS();if(!DAYS.includes(d))DAYS.push(d);if(DAYS.length>120)DAYS.splice(0,DAYS.length-120);saveAll();
@@ -1162,6 +1500,20 @@ function rTiles(t){const a=app.querySelector('#area');const chosen=[];const draw
  act(`<button class="sec2" id="clr">Wyczyść</button><button id="chk" disabled>Sprawdź</button>`);draw();
  app.querySelector('#clr').onclick=()=>{if(ses.answered)return;chosen.length=0;draw()};
  app.querySelector('#chk').onclick=()=>{const got=chosen.map(i=>t.tiles[i].j);finish(got.join('|')===t.answer.join('|'))}}
+
+/* zadanie: japoński → działanie */
+function rJMath(t){const a=app.querySelector('#area');const ph=t.mode==='answer'?'np. ごじゅうろく / gojūroku / 五十六':'np. にたすさんはご / ni tasu san wa go';
+ a.innerHTML=`<div class="jbox"><div class="jprev" id="jp">${jPreview({empty:1})}</div><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" style="font-size:19px;text-align:center"><small class="mute">Pisz kaną, kanji albo rōmaji — aplikacja zamieni to na liczby i działanie.</small></div>`;
+ const inp=a.querySelector('#inp'),pv=a.querySelector('#jp');inp.oninput=()=>{pv.innerHTML=jPreview(jparse(inp.value),{check:false})};
+ act(`<button class="sec2" id="skip">Nie wiem</button><button id="chk">Sprawdź</button>`);
+ const check=()=>{const v=inp.value.trim();if(!v)return;if(/\d|[+\-−×*÷\/=]/.test(jnorm(v))){pv.innerHTML='<span class="jerr">Napisz po japońsku — bez cyfr i znaków działań.</span>';return}
+  const r=jparse(v);if(r.err){pv.innerHTML=`<span class="jerr">${esc(r.err)}</span>`;return}const m=t.m;
+  pv.innerHTML=jPreview(r);inp.disabled=true;
+  if(t.mode==='answer'){const got=r.stated!==null?r.stated:(r.ops.length?null:r.value);if(got===null){inp.disabled=false;pv.innerHTML='<span class="jerr">Podaj wynik (samą liczbę po japońsku).</span>';return}
+   const sameEq=!r.ops.length||(r.ops.join()===m.o&&r.nums.join()===[m.a,m.b].join());finish(got===m.c&&sameEq,`Napisałeś: ${fmtN(got)}.`)}
+  else{if(r.stated===null){inp.disabled=false;pv.innerHTML='<span class="jerr">Dopisz wynik po は, np. … は ご.</span>';return}
+   const sameEq=r.ops.join()===m.o&&r.nums.join()===[m.a,m.b].join();finish(sameEq&&r.stated===m.c,sameEq?`Zapisałeś: ${esc(r.expr)} = ${fmtN(r.stated)}.`:`Zapisałeś inne działanie: ${esc(r.expr)} = ${fmtN(r.stated)}.`)}};
+ app.querySelector('#chk').onclick=check;app.querySelector('#skip').onclick=()=>{inp.disabled=true;finish(false)};inp.onkeydown=e=>{if(e.key==='Enter')check()};setTimeout(()=>inp.focus({preventScroll:true}),100)}
 
 /* rysowanie */
 function rDraw(t){const a=app.querySelector('#area');a.innerHTML=`<div class="draw"><div class="cv" id="cv"><div class="guide kf">${t.ch}</div><canvas id="c"></canvas></div><div class="row" style="width:260px"><button id="clr">Wyczyść</button><button id="gd">Pokaż wzór</button></div></div>`;
