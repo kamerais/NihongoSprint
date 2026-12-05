@@ -14,7 +14,17 @@ Aplikacja webowa do nauki japońskiego przed egzaminem (materiał z kart *Japan1
 - **Trening dnia** dobierany do słabszych stron (powtórki w odstępach), **egzamin próbny**, odliczanie do daty egzaminu, ściąga.
 - Działa offline i da się ją dodać do ekranu głównego telefonu.
 
-## Uruchomienie na GitHub Pages
+## Dodatki (poza egzaminem)
+
+Osobna sekcja na ekranie głównym. **Nie wlicza się do gotowości, treningu dnia ani egzaminu próbnego** (statystyki trzymane osobno, klucze `x:…`).
+
+- **Ciekawostki** — 24 pytania o Japonię i jej kulturę z objaśnieniami.
+- **Kanji** — 91 podstawowych znaków: znaczenie, czytania on/kun, przykładowe słowo, rysowanie.
+- **Liczby i matma** — liczby do 9999 (ze zmianami brzmienia), działania: 足す・引く・掛ける・割る, np. 二足す三は五.
+- **Slang** — 25 potocznych słów z opisem, kiedy wypada ich używać.
+- **Anime** — typowe zwroty i formy (おれ, おまえ, がんばって…) z uwagami o grzeczności.
+- **Piosenki** — częste słowa z japońskich piosenek + wskazówki, jak uczyć się z tekstów z oficjalnych źródeł. Aplikacja nie zawiera tekstów piosenek ani fragmentów anime.
+
 
 1. Wypchnij repozytorium na GitHub (`git push`).
 2. Na GitHubie: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, gałąź `main`, folder `/ (root)`, **Save**.
