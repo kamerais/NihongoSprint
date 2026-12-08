@@ -165,10 +165,7 @@ a.btn.fb2{border-color:var(--red);color:var(--red)}
 .so .gl{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2}
 .so .gh path{stroke:color-mix(in srgb,var(--mute) 28%,transparent)}
 .so .st path{stroke:var(--ai)}
-.so.anim .st path{stroke-dasharray:1 2;stroke-dashoffset:1.001;animation:sod var(--d) ease-in-out var(--t) forwards}
 .so .n{font:800 7px system-ui,sans-serif;fill:var(--red);paint-order:stroke;stroke:var(--paper);stroke-width:2px}
-.so.anim .n{opacity:0;animation:son .05s linear var(--t) forwards}
-@keyframes sod{to{stroke-dashoffset:0}}@keyframes son{to{opacity:1}}
 .sobox{width:220px;height:220px;margin:6px auto 0;border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:8px}
 .sobox.big{width:min(240px,70vw);height:min(240px,70vw)}
 .sobar{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px}
@@ -1606,9 +1603,18 @@ function recog(user,target,pool,strict=true){const U0=user.filter(s=>s.length>0)
 function soPath(p){const P=p.map(([x,y])=>[x*109,y*109]);if(P.length<2)return'';let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
  for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;const c1=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],c2=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];d+=`C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
 function soSVG(ch,o={}){const S=KVG[ch];if(!S)return`<div class="kf" style="font-size:150px;text-align:center">${esc(ch)}</div>`;let t=.15;const sp=o.speed||1;
- const st=S.map((p,i)=>{const d=(.3+plen(p)*.9)/sp;const h=`<path pathLength="1" style="--t:${t.toFixed(2)}s;--d:${d.toFixed(2)}s" d="${soPath(p)}"/>`;const n=o.nums===false?'':`<text class="n" style="--t:${t.toFixed(2)}s" x="${(p[0][0]*109-4).toFixed(1)}" y="${(p[0][1]*109-2).toFixed(1)}">${i+1}</text>`;t+=d+.12/sp;return[h,n]});
+ const st=S.map((p,i)=>{const d=(.3+plen(p)*.9)/sp;const h=`<path data-t="${t.toFixed(2)}" data-d="${d.toFixed(2)}" d="${soPath(p)}"/>`;const n=o.nums===false?'':`<text class="n" data-t="${t.toFixed(2)}" x="${(p[0][0]*109-4).toFixed(1)}" y="${(p[0][1]*109-2).toFixed(1)}">${i+1}</text>`;t+=d+.12/sp;return[h,n]});
  return`<svg class="so ${o.anim===false?'':'anim'}" viewBox="0 0 109 109" aria-label="Kolejność kresek: ${esc(ch)}">${o.grid?'<path class="gl" d="M54.5 0V109M0 54.5H109"/>':''}<g class="gh">${S.map(p=>`<path d="${soPath(p)}"/>`).join('')}</g><g class="st">${st.map(x=>x[0]).join('')}</g><g>${st.map(x=>x[1]).join('')}</g></svg>`}
 const soN=ch=>KVG[ch]?KVG[ch].length:0;
+/* animacja w JS (nie CSS), żeby działała też przy włączonym „ogranicz animacje” — wtedy kreski pojawiają się po kolei bez rysowania */
+function soPlay(svg){if(!svg||svg.__p)return;svg.__p=1;const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const ps=[...svg.querySelectorAll('.st path')].map(e=>{let L=100;try{L=e.getTotalLength()||100}catch(x){}e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L;return{e,L,t:+e.dataset.t,d:+e.dataset.d}});
+ const ns=[...svg.querySelectorAll('.n')].map(e=>{e.style.opacity=0;return{e,t:+e.dataset.t}});const t0=performance.now();
+ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+ const step=now=>{if(!svg.isConnected)return;const t=(now-t0)/1000;let left=false;
+  for(const p of ps){const k=red?(t>=p.t+p.d*.5?1:0):Math.max(0,Math.min(1,(t-p.t)/p.d));p.e.style.strokeDashoffset=p.L*(1-ease(k));if(k<1)left=true}
+  for(const n of ns)n.e.style.opacity=t>=n.t?1:0;if(left)requestAnimationFrame(step)};requestAnimationFrame(step)}
+new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1){if(nd.matches&&nd.matches('svg.so.anim'))soPlay(nd);else if(nd.querySelectorAll)nd.querySelectorAll('svg.so.anim').forEach(soPlay)}}).observe(document.documentElement,{childList:true,subtree:true});
 const kres=n=>n===1?'kreska':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'kreski':'kresek';
 function soBox(ch,big){return`<div class="sobox${big?' big':''}" data-so="${esc(ch)}">${soSVG(ch,{grid:1})}</div><div class="sobar"><button class="sorep" data-rep="${esc(ch)}">▶ Jeszcze raz</button><small>${soN(ch)} ${kres(soN(ch))}</small></div>`}
 const soReplay=(root=app)=>root.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const box=b.closest('.soview').querySelector('.sobox');box.innerHTML=soSVG(box.dataset.so,{grid:1})});
