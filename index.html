@@ -154,8 +154,49 @@ a.btn.fb2{border-color:var(--red);color:var(--red)}
 .draw{display:grid;justify-items:center;gap:10px;margin-top:10px}
 .cv{position:relative;width:260px;height:260px;border-radius:16px;border:2px solid var(--ai);background:var(--paper);background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:100% 1.5px,1.5px 100%;background-position:center;background-repeat:no-repeat;touch-action:none}
 .cv canvas{position:absolute;inset:0;width:100%;height:100%}
-.cv .guide{position:absolute;inset:0;display:grid;place-items:center;font-size:200px;line-height:1;color:var(--ai);opacity:0;pointer-events:none}
-.cv.show .guide{opacity:.16}
+.cv .ghost,.cv .anim{position:absolute;inset:6px;pointer-events:none}
+.cv .ghost{opacity:0}.cv.show .ghost{opacity:.22}
+.cv .ghost .so .gh path{stroke:var(--ai)}
+.cv .anim .so .gh path{stroke:transparent}
+.cv.done canvas{opacity:.55}
+.dbtn{display:flex;gap:6px;width:260px}.dbtn button{flex:1;padding:8px 2px;font-size:13.5px;min-height:42px;white-space:nowrap}
+.so{width:100%;height:100%;display:block;overflow:visible}
+.so path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4.2}
+.so .gl{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2}
+.so .gh path{stroke:color-mix(in srgb,var(--mute) 28%,transparent)}
+.so .st path{stroke:var(--ai)}
+.so.anim .st path{stroke-dasharray:1 2;stroke-dashoffset:1.001;animation:sod var(--d) ease-in-out var(--t) forwards}
+.so .n{font:800 7px system-ui,sans-serif;fill:var(--red);paint-order:stroke;stroke:var(--paper);stroke-width:2px}
+.so.anim .n{opacity:0;animation:son .05s linear var(--t) forwards}
+@keyframes sod{to{stroke-dashoffset:0}}@keyframes son{to{opacity:1}}
+.sobox{width:220px;height:220px;margin:6px auto 0;border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:8px}
+.sobox.big{width:min(240px,70vw);height:min(240px,70vw)}
+.sobar{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px}
+.sobar button{min-height:38px;padding:6px 12px}
+.th{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:12px}
+@media(min-width:720px){.th{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
+.th h3{font-size:18px;margin:0 0 8px;color:var(--ai)}
+.thm p{margin:6px 0;font-size:15px}
+.thn{background:var(--bg);border-left:4px solid var(--red);border-radius:10px;padding:8px 12px;font-size:14px}
+.thn p{margin:4px 0}
+.tex{padding:6px 0;border-top:1px dashed var(--line)}
+.tex .kf{display:block;font-size:20px;cursor:pointer}
+.tex small{display:block;color:var(--mute)}.tex span:last-child{display:block;font-weight:700;font-size:15px}
+.th,.thm,.thn{min-width:0}
+.tt{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+.tt th,.tt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tt th{background:var(--bg)}
+.tt .kf{font-size:17px}
+.scroll{overflow-x:auto}
+.pat{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.blk{border:2px solid;border-radius:10px;padding:6px 10px;font-size:19px;font-family:"Klee One","M PLUS Rounded 1c",sans-serif}
+.blk b{color:var(--red)}
+.blk.t{border-color:var(--ai)}.blk.c{border-color:var(--mute)}.blk.p{border-color:var(--ok);color:var(--ok)}.blk.x{border-color:var(--red);color:var(--red)}
+.tl{margin:4px 0;padding-left:20px;font-size:15px}.tl li{margin:4px 0}
+.cf{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.cf .kf{font-size:24px}
+.tgrid button{min-height:52px}
+.mt{margin-top:2px}
 .mic{width:96px;height:96px;border-radius:50%;font-size:15px;font-weight:800;background:var(--red);border-color:var(--red);color:#fff;display:grid;place-items:center;margin:12px auto 0}
 .mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(215,64,42,.2)}}
@@ -203,6 +244,7 @@ a.btn.fb2{border-color:var(--red);color:var(--red)}
 .modal .card{max-width:420px;width:100%}
 </style>
 
+<script src="kvg.js"></script>
 <script>
 {
 /* ================= DANE (z kart Japan1 + Japan2) ================= */
@@ -750,7 +792,7 @@ const variant=(s)=>{const tp=TPL[s.k];for(let i=0;i<20;i++){const p=Object.assig
 let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){}};
 if(typeof speechSynthesis!=='undefined'){loadV();speechSynthesis.onvoiceschanged=loadV}
 const say=txt=>{try{if(!txt||typeof speechSynthesis==='undefined')return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';const v=voices.find(v=>v.name===st.voice)||voices[0];if(v)u.voice=v;u.rate=st.rate;speechSynthesis.speak(u)}catch(e){}};
-const wSay=w=>(w.k&&!/[a-z]/i.test(w.k)?w.k:w.j).replace(/^/,'');
+const wSay=w=>w.j; // pojedyncze słowa czytamy z kany: samo kanji (np. 私) syntezator potrafi przeczytać inaczej
 /* rozpoznawanie mowy */
 const SRC=typeof window!=='undefined'?(window.SpeechRecognition||window.webkitSpeechRecognition):null;
 let sttBroken=!SRC;
@@ -761,10 +803,10 @@ const sim=(a,b)=>{a=nj(a);b=nj(b);return a.length+b.length?2*lcs(a,b)/(a.length+
 /* ===== statystyki ===== */
 const bump=(keys,ok)=>{for(const k of keys){const s=S[k]||0;S[k]=Math.max(0,Math.min(5,s+(ok?1:-1)))}};
 const acc=(cat,ok)=>{const a=ACC[cat]||{e:0,n:0};a.e=a.n?a.e*.85+(ok?.15:0):(ok?1:0);a.n++;ACC[cat]=a};
-const UNIV={hira:()=>KANA.h.filter(x=>!x.y).map(x=>'h:'+x.c),kata:()=>KANA.k.filter(x=>!x.y).map(x=>'k:'+x.c),vocab:()=>V.map(v=>v.id),gram:()=>[...TK.map(k=>'g:'+k),'g:part','g:neg','g:ans']};
+const UNIV={hira:()=>KANA.h.filter(x=>!x.y).map(x=>'h:'+x.c),kata:()=>KANA.k.filter(x=>!x.y).map(x=>'k:'+x.c),hwrite:()=>KANA.h.filter(x=>!x.y).map(x=>'dh:'+x.c),kwrite:()=>KANA.k.filter(x=>!x.y).map(x=>'dk:'+x.c),vocab:()=>V.map(v=>v.id),gram:()=>[...TK.map(k=>'g:'+k),'g:part','g:neg','g:ans']};
 const mastery=c=>{if(UNIV[c]){const u=UNIV[c]();return u.reduce((a,k)=>a+(S[k]||0),0)/(u.length*5)}const a=ACC[c];return a?a.e*Math.min(1,a.n/15):0};
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLScgGHswPjqEFA_-SVgw0UghsPo23fCWno_xLKJqoT_Q8MEiQA/viewform';
-const MODS=[{id:'hira',g:'あ',n:'Hiragana',d:'znaki, czytanie, pisanie'},{id:'kata',g:'ア',n:'Katakana',d:'znaki i słowa obce'},{id:'vocab',g:'語',n:'Słówka',d:'z kart i z piosenki'},{id:'gram',g:'文',n:'Zdania',d:'gramatyka, budowa zdań'},{id:'listen',g:'耳',n:'Słuchanie',d:'rozpoznaj ze słuchu'},{id:'speak',g:'口',n:'Mówienie',d:'wymów słowa i zdania'},{id:'write',g:'書',n:'Pisanie',d:'rysuj znaki, układaj słowa'}];
+const MODS=[{id:'hira',g:'あ',n:'Hiragana',d:'znaki i czytanie'},{id:'kata',g:'ア',n:'Katakana',d:'znaki i słowa obce'},{id:'hwrite',g:'書あ',n:'Pisanie hiragany',d:'kolejność kresek, z pamięci'},{id:'kwrite',g:'書ア',n:'Pisanie katakany',d:'kolejność kresek, z pamięci'},{id:'vocab',g:'語',n:'Słówka',d:'z kart i z piosenki'},{id:'gram',g:'文',n:'Zdania',d:'gramatyka, budowa zdań'},{id:'listen',g:'耳',n:'Słuchanie',d:'rozpoznaj ze słuchu'},{id:'speak',g:'口',n:'Mówienie',d:'wymów słowa i zdania'}];
 const readiness=()=>MODS.reduce((a,m)=>a+mastery(m.id),0)/MODS.length;
 
 /* ===== zapis w trybie (kana/romaji) ===== */
@@ -781,9 +823,9 @@ const G={};
 G.kRead=sc=>{const pool=kanaPool(sc),x=pickW(pool,y=>sc+':'+y.c);const o=kanaOpts(x,pool);return{kind:'choice',cat:sc==='h'?'hira':'kata',keys:[sc+':'+x.c],title:'Jak czytamy ten znak?',q:`<span class="huge kf">${x.c}</span>`,g2:1,opts:o.map(y=>({h:`<b>${y.r}</b>`,ok:y===x})),ans:`${x.c} = ${x.r}`,say:x.c,sayAfter:1}};
 G.kPick=sc=>{const pool=kanaPool(sc),x=pickW(pool,y=>sc+':'+y.c);const o=kanaOpts(x,pool);return{kind:'choice',cat:sc==='h'?'hira':'kata',keys:[sc+':'+x.c],title:`Wybierz znak ${sc==='h'?'hiragany':'katakany'}`,q:`<span class="big">${x.r}</span>`,g2:1,big:1,opts:o.map(y=>({h:`<span class="kf">${y.c}</span>`,ok:y===x})),ans:`${x.r} = ${x.c}`,say:'',sayAfter:x.c}};
 G.kListen=sc=>{const pool=kanaPool(sc,true),x=pickW(pool,y=>sc+':'+y.c);const o=kanaOpts(x,pool);return{kind:'choice',cat:'listen',keys:[sc+':'+x.c],title:'Posłuchaj i wybierz znak',q:'',play:x.c,g2:1,big:1,opts:o.map(y=>({h:`<span class="kf">${y.c}</span>`,ok:y===x})),ans:`${x.c} (${x.r})`}};
-G.kDraw=sc=>{const pool=kanaPool(sc,true),x=pickW(pool,y=>sc+':'+y.c);return{kind:'draw',cat:'write',keys:[sc+':'+x.c],title:`Narysuj znak ${sc==='h'?'hiragany':'katakany'}`,q:`<span class="big">${x.r}</span><small class="mute" style="display:block;text-align:center">Rysuj palcem w kratce. „Pokaż wzór” pozwala odwzorować znak.</small>`,ch:x.c,ans:`${x.r} = ${x.c}`,sayAfter:x.c}};
+G.kDraw=sc=>{const pool=KANA[sc].filter(x=>!x.y),x=pickW(pool,y=>'d'+sc+':'+y.c);const trace=(S['d'+sc+':'+x.c]||0)<1&&Math.random()<.6;const nm=sc==='h'?'hiragany':'katakany';return{kind:'draw',cat:sc==='h'?'hwrite':'kwrite',keys:[(trace?'t':'d')+sc+':'+x.c],title:trace?`Obrysuj znak ${nm}`:`Napisz z pamięci znak ${nm}`,q:`<span class="big">${x.r}</span>`,ch:x.c,trace,pool:pool.map(y=>y.c),ans:`${x.r} = ${x.c}`,sayAfter:x.c}};
 G.wRead=sc=>{const w=pickW(wordsFor(sc),y=>'w:'+y.j);return{kind:'type',cat:sc==='h'?'hira':'kata',keys:['w:'+w.j],title:'Przeczytaj i wpisz w rōmaji',q:`<span class="big kf" style="font-size:52px">${esc(w.j)}</span><small class="mute" style="display:block;text-align:center">(${esc(w.pl)})</small>`,answer:w.r,ans:`${w.j} = ${w.r}`,sayAfter:w.j}};
-G.wSpell=sc=>{const w=pickW(wordsFor(sc).filter(x=>!/\s/.test(x.j)),y=>'w:'+y.j);const chars=Array.from(w.j);const pool=KANA[sc].filter(x=>!x.y).map(x=>x.c);const extra=distract({c:chars[0]},pool.filter(c=>!chars.includes(c)).map(c=>({c})),3,x=>x.c).map(x=>x.c);return{kind:'tiles',cat:'write',keys:['w:'+w.j],title:`Ułóż słowo z ${sc==='h'?'hiragany':'katakany'}`,q:`<span class="pl">${esc(w.pl)}</span><small class="ro" style="font-size:16px">${esc(w.r)}</small>`,tiles:shuf([...chars,...extra]).map(c=>({j:c,r:''})),answer:chars,ans:`${w.j} (${w.r})`,sayAfter:w.j,kanaOnly:1}};
+G.wSpell=sc=>{const w=pickW(wordsFor(sc).filter(x=>!/\s/.test(x.j)),y=>'w:'+y.j);const chars=Array.from(w.j);const pool=KANA[sc].filter(x=>!x.y).map(x=>x.c);const extra=distract({c:chars[0]},pool.filter(c=>!chars.includes(c)).map(c=>({c})),3,x=>x.c).map(x=>x.c);return{kind:'tiles',cat:sc==='h'?'hira':'kata',keys:['w:'+w.j],title:`Ułóż słowo z ${sc==='h'?'hiragany':'katakany'}`,q:`<span class="pl">${esc(w.pl)}</span><small class="ro" style="font-size:16px">${esc(w.r)}</small>`,tiles:shuf([...chars,...extra]).map(c=>({j:c,r:''})),answer:chars,ans:`${w.j} (${w.r})`,sayAfter:w.j,kanaOnly:1}};
 const vpool=()=>V.filter(v=>!st.vgroup||v.c===st.vgroup);
 G.vMean=()=>{const pool=vpool(),w=pickW(pool,v=>v.id);const o=shuf([w,...distract(w,pool.length>5?pool:V,3,v=>v.pl)]);return{kind:'choice',cat:'vocab',keys:[w.id],title:'Co to znaczy?',q:`<div style="text-align:center">${jw(w)}</div>`,opts:o.map(v=>({h:esc(v.pl.replace(/:\w$/,'')),ok:v===w})),ans:`${w.j} (${w.r}) — ${w.pl}`,say:wSay(w),sayAfter:1}};
 G.vRev=()=>{const pool=vpool(),w=pickW(pool,v=>v.id);const o=shuf([w,...distract(w,pool.length>5?pool:V,3,v=>v.j)]);return{kind:'choice',cat:'vocab',keys:[w.id],title:'Jak to powiesz po japońsku?',q:`<span class="pl">${esc(w.pl)}</span>`,opts:o.map(v=>({h:jw(v),ok:v===w})),ans:`${w.pl} = ${w.j} (${w.r})`,sayAfter:wSay(w)}};
@@ -808,7 +850,7 @@ G.lKana=()=>{const pool=V.filter(v=>!/\s/.test(v.j)),w=pickW(pool,v=>v.id);const
 G.lSent=()=>{const s=sent();const vs=[];for(let i=0;i<12&&vs.length<3;i++){const v=variant(s);if(v.pl!==s.pl&&!vs.some(x=>x.pl===v.pl))vs.push(v)}const o=shuf([s,...vs]);return{kind:'choice',cat:'listen',keys:[s.key],title:'Posłuchaj zdania. Co znaczy?',q:'',play:sK(s.t),opts:o.map(x=>({h:esc(x.pl),ok:x===s})),ans:sJ(s.t)+' — '+s.pl}};
 G.sWord=()=>{const pool=V.filter(v=>v.c!=='osoby'||!/^-/.test(v.r)),w=pickW(pool,v=>v.id);return{kind:'speak',cat:'speak',keys:[w.id],title:'Powiedz na głos',q:`<div style="text-align:center">${jp(w.j,w.r,'both')}</div><small class="mute" style="display:block;text-align:center">${esc(w.pl)}</small>`,target:[w.j,w.k||w.j],model:wSay(w),ans:`${w.j} (${w.r})`}};
 G.sSent=()=>{const s=sent();return{kind:'speak',cat:'speak',keys:[s.key],title:'Powiedz zdanie na głos',q:`<div>${jp(sJ(s.t),sR(s.t,s.q),'both')}</div><small class="mute">${esc(s.pl)}</small>`,target:[sJ(s.t),sK(s.t)],model:sK(s.t),ans:sJ(s.t)}};
-const GENS={hira:[()=>G.kRead('h'),()=>G.kRead('h'),()=>G.kPick('h'),()=>G.wRead('h'),()=>G.wSpell('h'),()=>G.kDraw('h')],kata:[()=>G.kRead('k'),()=>G.kRead('k'),()=>G.kPick('k'),()=>G.wRead('k'),()=>G.wSpell('k'),()=>G.kDraw('k')],vocab:[G.vMean,G.vMean,G.vRev,G.vRev,G.vPic,G.pGreet,G.pAdj],gram:[G.build,G.build,G.trans,G.part,G.neg,G.ans,G.pPerson,G.pDist],listen:[G.lWord,G.lKana,G.lSent,G.lSent,()=>G.kListen(R(['h','k']))],speak:[G.sWord,G.sSent,G.sSent],write:[()=>G.kDraw('h'),()=>G.kDraw('k'),()=>G.wSpell('h'),()=>G.wSpell('k'),()=>G.build()]};
+const GENS={hira:[()=>G.kRead('h'),()=>G.kRead('h'),()=>G.kPick('h'),()=>G.wRead('h'),()=>G.wSpell('h')],kata:[()=>G.kRead('k'),()=>G.kRead('k'),()=>G.kPick('k'),()=>G.wRead('k'),()=>G.wSpell('k')],hwrite:[()=>G.kDraw('h')],kwrite:[()=>G.kDraw('k')],vocab:[G.vMean,G.vMean,G.vRev,G.vRev,G.vPic,G.pGreet,G.pAdj],gram:[G.build,G.build,G.trans,G.part,G.neg,G.ans,G.pPerson,G.pDist],listen:[G.lWord,G.lKana,G.lSent,G.lSent,()=>G.kListen(R(['h','k']))],speak:[G.sWord,G.sSent,G.sSent]};
 const EXAM=[()=>G.kRead('h'),()=>G.kPick('h'),()=>G.kRead('k'),()=>G.kPick('k'),()=>G.wRead('h'),()=>G.wRead('k'),()=>G.wSpell('h'),G.vMean,G.vRev,G.vPic,G.pGreet,G.pAdj,G.build,G.build,G.trans,G.part,G.neg,G.ans,G.lWord,G.lSent];
 const daily=()=>{const ws=MODS.map(m=>({m,w:1.15-mastery(m.id)}));let t=ws.reduce((a,b)=>a+b.w,0)*Math.random();for(const x of ws){t-=x.w;if(t<=0)return R(GENS[x.m.id])()}return R(GENS.vocab)()};
 
@@ -1033,7 +1075,7 @@ const XG={};
 XG.kMean=()=>{const x=pickW(KJ,y=>y.id);return{kind:'choice',cat:'x-kanji',keys:[x.id],title:'Co znaczy ten kanji?',q:`<span class="huge kf">${x.k}</span>`,opts:xOpts(x,KJ,y=>y.pl).map(y=>({h:esc(y.pl),ok:y===x})),ans:`${x.k} — ${x.pl} (on: ${x.on}; kun: ${x.kun})`,sayAfter:x.ex}};
 XG.kPick=()=>{const x=pickW(KJ,y=>y.id);return{kind:'choice',cat:'x-kanji',keys:[x.id],title:'Wybierz kanji',q:`<span class="pl">${esc(x.pl)}</span>`,g2:1,big:1,opts:xOpts(x,KJ,y=>y.k).map(y=>({h:`<span class="kf">${y.k}</span>`,ok:y===x})),ans:`${x.pl} = ${x.k}`,sayAfter:x.ex}};
 XG.kWord=()=>{const x=pickW(KJ,y=>y.id);const pool=KJ.filter(y=>y.exj!==x.exj);return{kind:'choice',cat:'x-kanji',keys:[x.id],title:'Jak czytamy to słowo?',q:`<span class="big kf" style="font-size:56px">${x.ex}</span><small class="mute" style="display:block;text-align:center">${esc(x.expl)}</small>`,opts:shuf([x,...distract(x,pool,3,y=>y.exj)]).map(y=>({h:jp(y.exj,y.exr),ok:y===x})),ans:`${x.ex} = ${x.exj} (${x.exr}) — ${x.expl}`,sayAfter:x.ex}};
-XG.kDraw=()=>{const x=pickW(KJ.filter(y=>!'一二三十'.includes(y.k)),y=>y.id);return{kind:'draw',cat:'x-kanji',keys:[x.id],title:'Narysuj kanji',q:`<span class="pl" style="display:block;text-align:center">${esc(x.pl)}</span><small class="mute" style="display:block;text-align:center">on: ${esc(x.on)} · kun: ${esc(x.kun)} · „Pokaż wzór” pozwala odwzorować znak.</small>`,ch:x.k,ans:`${x.pl} = ${x.k}`,sayAfter:x.ex}};
+XG.kDraw=()=>{const x=pickW(KJ.filter(y=>!'一二三十'.includes(y.k)),y=>y.id);return{kind:'draw',cat:'x-kanji',keys:[x.id],title:'Narysuj kanji',q:`<span class="pl" style="display:block;text-align:center">${esc(x.pl)}</span><small class="mute" style="display:block;text-align:center">on: ${esc(x.on)} · kun: ${esc(x.kun)}</small>`,ch:x.k,pool:KJ.map(y=>y.k),strict:false,ans:`${x.pl} = ${x.k}`,sayAfter:x.exj}};
 const rndNum=()=>R([()=>1+Math.floor(Math.random()*20),()=>10+Math.floor(Math.random()*90),()=>100+Math.floor(Math.random()*900),()=>1000*(1+Math.floor(Math.random()*9))+Math.floor(Math.random()*1000)])();
 XG.nRead=()=>{const n=rndNum(),c=numJ(n);const cand=[numJ(n,true),numJ(n+1),numJ(Math.max(1,n-1)),numJ(n+10),numJ(n*10<10000?n*10:n+100)].filter(x=>x.j!==c.j);const wrong=[];for(const x of cand)if(!wrong.some(w=>w.j===x.j)&&wrong.length<3)wrong.push(x);return{kind:'choice',cat:'x-num',keys:['x:n:read'],title:'Jak przeczytać tę liczbę?',q:`<span class="big">${n}</span><small class="mute" style="display:block;text-align:center">${c.k}</small>`,opts:shuf([c,...wrong]).map(x=>({h:jp(x.j,x.r),ok:x===c})),ans:`${n} = ${c.j} (${c.r})`,sayAfter:String(n)}};
 XG.nListen=()=>{const n=rndNum();const set=new Set([n]);while(set.size<4){const d=R([1,2,10,100,-1,-10]);const m=n+d;if(m>0&&m<10000)set.add(m)}return{kind:'choice',cat:'x-num',keys:['x:n:listen'],title:'Posłuchaj i wybierz liczbę',q:'',play:String(n),g2:1,opts:shuf([...set]).map(m=>({h:`<b>${m}</b>`,ok:m===n})),ans:`${n} = ${numJ(n).j}`}};
@@ -1150,9 +1192,9 @@ const sceneGens=(type,cat)=>{const P=()=>sceneLines(type);return[
 const W5=(j,k,r,pl,uj,ur,upl)=>({j,k,r,pl,use:{j:uj,r:ur,pl:upl}});
 /* słowo wg ustawień: kana → japoński (+ czytanie kaną), rōmaji → rōmaji (+ japoński), oba → japoński + kana · rōmaji */
 const wordH=w=>{const m=st.mode,kn=w.k&&w.k!==w.j;
- if(m==='kana')return`<div class="lj kf" data-sv="${esc(w.j)}">${esc(w.j)}</div>${kn?`<div class="lk">${esc(w.k)}</div>`:''}`;
- if(m==='romaji')return`<div class="lj" data-sv="${esc(w.j)}">${esc(w.r)}</div><div class="lk kf">${esc(w.j)}</div>`;
- return`<div class="lj kf" data-sv="${esc(w.j)}">${esc(w.j)}</div>${kn?`<div class="lk">${esc(w.k)}</div>`:''}<div class="lr">${esc(w.r)}</div>`};
+ if(m==='kana')return`<div class="lj kf" data-sv="${esc(w.k||w.j)}">${esc(w.j)}</div>${kn?`<div class="lk">${esc(w.k)}</div>`:''}`;
+ if(m==='romaji')return`<div class="lj" data-sv="${esc(w.k||w.j)}">${esc(w.r)}</div><div class="lk kf">${esc(w.j)}</div>`;
+ return`<div class="lj kf" data-sv="${esc(w.k||w.j)}">${esc(w.j)}</div>${kn?`<div class="lk">${esc(w.k)}</div>`:''}<div class="lr">${esc(w.r)}</div>`};
 const useH=u=>st.mode==='kana'?`<div class="kf lu" data-sv="${esc(u.j)}">${esc(u.j)}</div>`:st.mode==='romaji'?`<div class="lu" data-sv="${esc(u.j)}">${esc(u.r)}</div><div class="lr kf">${esc(u.j)}</div>`:`<div class="kf lu" data-sv="${esc(u.j)}">${esc(u.j)}</div><div class="lr">${esc(u.r)}</div>`;
 const vidCard=(a,head,sub)=>`<div class="scene-c op-c" data-op="${a.id}"><h3>${head}</h3><p class="mute" style="margin:2px 0 8px;font-size:14px">${sub}<br><small>Źródło: ${esc(a.ch)}</small></p><div class="yt" data-yt="${a.yt}" data-s="0" data-e="0"><button class="ytb">▶ Załaduj z YouTube</button><small>Odtwarzacz YouTube (youtube-nocookie.com) załaduje się dopiero po kliknięciu.</small></div><p class="sec" style="margin:4px 2px 6px;font-size:13px">${a.wl}</p><div class="lines">${a.words.map(w=>`<div class="ln">${wordH(w)}<div class="lp">${esc(w.pl)}</div><details><summary>W codziennej rozmowie</summary>${useH(w.use)}<div class="lp">${esc(w.use.pl)}</div></details></div>`).join('')}</div></div>`;
 
@@ -1359,7 +1401,7 @@ const app=document.getElementById('app');
 const FIREBASE_CONFIG={apiKey:'AIzaSyDkBxVQ4D_5IXKywEW27iBRgfMOSHelcKI',authDomain:'nihongo-sprint.firebaseapp.com',projectId:'nihongo-sprint',storageBucket:'nihongo-sprint.firebasestorage.app',messagingSenderId:'186317673070',appId:'1:186317673070:web:1dbf201493a0b901f50c7f'}; // null = bez logowania
 const LOGIN_MS=false; // true po skonfigurowaniu dostawcy Microsoft w Firebase (patrz README)
 const ALLOWED_DOMAIN='pjwstk.edu.pl';
-const TERMS_V='1.2'; // podbij przy zmianie Warunków usługi / korzystania — użytkownicy zaakceptują je ponownie
+const TERMS_V='1.3'; // podbij przy zmianie Warunków usługi / korzystania — użytkownicy zaakceptują je ponownie
 const LEGAL=`<a href="warunki-uslugi.html" target="_blank" rel="noopener">Warunki usługi</a> i <a href="warunki-korzystania.html" target="_blank" rel="noopener">Warunki korzystania</a>`;
 let FB=null,user=null,pushT=null,syncMsg='',loginErr='',deleting=false;
 const mailOf=u=>(u&&(u.email||(u.providerData||[]).map(p=>p.email).find(Boolean)))||'';
@@ -1419,10 +1461,10 @@ function home(){top.style.display='';header();st.vgroup='';
  <div class="mods xmods">${XMODS.map(m=>{const a=ACC[m.id];return`<button class="mod xm" data-x="${m.id}"><span class="g kf">${m.g}</span><b>${m.n}</b><small>${m.d}</small><small>${a&&a.n?`${a.n} zadań · ${Math.round(a.e*100)}% ostatnio dobrze`:'jeszcze nie ćwiczone'}</small></button>`}).join('')}</div>
  <div class="row"><button id="bRef">Ściąga: kana, słówka, gramatyka</button><button id="bSet">Ustawienia</button></div>
  <a class="btn fb2" href="${FORM_URL}" target="_blank" rel="noopener">Zgłoś problem / zmianę</a>
- <p class="note">Wersja beta. Postęp zapisuje się tylko w tej przeglądarce na tym urządzeniu. Znalazłeś błąd albo masz pomysł? Daj znać przez formularz.<br>Autor: Marcin Kubicki · ${LEGAL}</p></div>`;
+ <p class="note">Wersja beta. Postęp zapisuje się tylko w tej przeglądarce na tym urządzeniu. Znalazłeś błąd albo masz pomysł? Daj znać przez formularz.<br>Autor: Marcin Kubicki · ${LEGAL}<br>Kolejność kresek: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> (Ulrich Apel, CC BY-SA 3.0)</p></div>`;
  app.querySelector('#bDaily').onclick=()=>run({title:'Trening dnia',n:15,gen:daily});
  app.querySelector('#bExam').onclick=()=>run({title:'Egzamin próbny',n:20,list:shuf(EXAM),exam:1});
- app.querySelectorAll('.mod').forEach(b=>b.onclick=()=>{const m=MODS.find(x=>x.id===b.dataset.m);run({title:m.n,n:12,gen:()=>R(GENS[m.id])()})});
+ app.querySelectorAll('.mod[data-m]').forEach(b=>b.onclick=()=>modScreen(b.dataset.m));
  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.vgroup=b.dataset.g;const gens=[G.vMean,G.vRev,G.lWord,G.sWord];if(b.dataset.g==='aisatsu')gens.push(G.pGreet,G.pGreet);run({title:CAT[b.dataset.g],n:12,gen:()=>R(gens)()})});
  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>xmod(b.dataset.x));
  app.querySelector('#bRef').onclick=()=>ref('h');app.querySelector('#bSet').onclick=settings;
@@ -1438,7 +1480,7 @@ const XTIPS={
 'x-facts':['Ciekawostki pomagają zrozumieć kontekst słów, których się uczysz — np. dlaczego mówi się いただきます albo unika liczby 4.']};
 function xmod(id){top.style.display='none';const m=XMODS.find(x=>x.id===id);let list='';
  const row=(a,b,say)=>`<button data-sv="${esc(say)}"><span>${a}</span><span>${b}</span></button>`;
- if(id==='x-kanji')list=`<div class="kgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${KJ.map(k=>`<button data-sv="${esc(k.ex)}" title="${esc(k.pl)}"><span class="kf">${k.k}</span><small>${esc(k.pl.split(',')[0])}</small></button>`).join('')}</div><p class="mute" style="font-size:14px">Dotknij znaku, aby usłyszeć przykładowe słowo. Szczegóły zobaczysz w ćwiczeniach.</p><div class="vl" style="margin-top:8px">${KJ.map(k=>row(`<span class="jp kf">${k.k}</span><small class="ro">on: ${esc(k.on)} · kun: ${esc(k.kun)}</small>`,`${esc(k.pl)}<small class="ro">${esc(k.ex)} ${esc(k.exj)} — ${esc(k.expl)}</small>`,k.ex)).join('')}</div>`;
+ if(id==='x-kanji')list=`<div class="kgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${KJ.map(k=>`<button data-kj="${esc(k.k)}" title="${esc(k.pl)}"><span class="kf">${k.k}</span><small>${esc(k.pl.split(',')[0])}</small></button>`).join('')}</div><p class="mute" style="font-size:14px">Dotknij znaku, aby zobaczyć kolejność kresek i usłyszeć przykładowe słowo.</p><div class="vl" style="margin-top:8px">${KJ.map(k=>row(`<span class="jp kf">${k.k}</span><small class="ro">on: ${esc(k.on)} · kun: ${esc(k.kun)}</small>`,`${esc(k.pl)}<small class="ro">${esc(k.ex)} ${esc(k.exj)} — ${esc(k.expl)}</small>`,k.exj)).join('')}</div>`;
  else if(id==='x-num'){const ex=[0,1,2,3,4,5,6,7,8,9,10,11,20,40,70,90,100,300,600,800,1000,3000,8000,2026];list=`<div class="vl">${ex.map(n=>{const c=numJ(n);return row(`<b>${n}</b> <span class="kf">${c.k}</span>`,jp(c.j,c.r),String(n))}).join('')}${Object.entries(OPS).map(([o,v])=>row(`<b>${o}</b> <span class="kf">${v[0]}</span>`,jp(v[1],v[2]),v[0])).join('')}</div>`}
  if(id==='x-num')list=`<div class="gr jconv"><h3>Konwerter: japoński → działanie</h3><div class="jprev" id="cvp">${jPreview({empty:1})}</div><input id="cvi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. にたすさんはご · 二足す三は五 · ni tasu san wa go"><div class="jsent" id="cvs"></div><div class="chips" style="margin-top:8px">${['にたすさんはご','じゅうにかけるさんはさんじゅうろく','百引く三十五は六十五','hachijuu waru yon wa nijuu','さんびゃくたすろっぴゃくは'].map(e=>`<button data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div><small class="mute">Wpisz działanie kaną, kanji lub rōmaji. Aplikacja pokaże je cyframi i sprawdzi wynik po は.</small></div>`+list;
  else if(id==='x-facts')list=`<div class="vl">${FACTS.map(f=>`<div class="gr" style="margin:0"><h3>${esc(f.q)}</h3><p><b>${esc(f.a)}</b></p><p class="mute">${esc(f.info)}</p></div>`).join('')}</div>`;
@@ -1447,13 +1489,14 @@ function xmod(id){top.style.display='none';const m=XMODS.find(x=>x.id===id);let 
   if(type==='anime')list=`<p class="sec" style="margin:4px 2px 8px">Sceny z anime</p>${note}`+ASC.map(a=>vidCard(a,`${esc(a.anime)} <span class="kf" style="font-size:15px;color:var(--mute)">${esc(a.aj)}</span>`,`<b>${esc(a.title)}</b><br>${esc(a.info)}`)).join('')+`<p class="sec" style="margin:18px 2px 8px">Dialogi ćwiczeniowe (napisane do nauki)</p>`;
   if(type==='song')list=`<p class="sec" style="margin:4px 2px 8px">Openingi anime</p>${note}`+AOPS.map(a=>vidCard(a,`${esc(a.anime)} <span class="kf" style="font-size:15px;color:var(--mute)">${esc(a.aj)}</span>`,`${esc(a.song)} — ${esc(a.artist)} · ${esc(a.kind)}`)).join('')+`<p class="sec" style="margin:18px 2px 8px">J-POP</p>`+JPOP.map(a=>vidCard(a,`<span class="kf">${esc(a.song)}</span>`,`${esc(a.artist)} · ${esc(a.info)}`)).join('')+`<p class="sec" style="margin:18px 2px 8px">Piosenki ludowe z tekstem (domena publiczna)</p>`;
   if(type)list+=SCENES.filter(s=>s.type===type).map(sc=>`<div class="scene-c" data-sc="${sc.id}"><h3>${esc(sc.title)}</h3><p class="mute" style="margin:2px 0 8px;font-size:14px">${esc(sc.info)}</p>${/^[\w-]{11}$/.test(sc.yt)?`<div class="yt" data-yt="${sc.yt}" data-s="${sc.start|0}" data-e="${sc.end|0}"><button class="ytb">▶ Załaduj fragment z YouTube</button><small>Odtwarzacz YouTube (youtube-nocookie.com) załaduje się dopiero po kliknięciu.</small></div>`:''}<button class="play scp">▶ Odtwórz tekst</button><div class="lines">${sc.lines.map((l,i)=>`<div class="ln" data-i="${i}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}<div class="lj kf" data-sv="${esc(l.j)}">${esc(l.j)}</div><div class="lk">${esc(l.k)}</div><div class="lr">${esc(l.r)}</div><div class="lp">${esc(l.pl)}</div><details><summary>W prawdziwej rozmowie</summary><div class="kf lu" data-sv="${esc(l.use.j)}">${esc(l.use.j)}</div><div class="lr">${esc(l.use.r)}</div><div class="lp">${esc(l.use.pl)}</div></details></div>`).join('')}</div></div>`).join('')+`<p class="sec" style="margin:18px 2px 8px">${type==='song'?'Częste słowa z piosenek':'Częste zwroty z anime'}</p>`;
-  list+=`<div class="vl">${L.map(x=>row(`<span class="jp kf">${esc(x.k||x.j)}</span><small class="ro">${esc(x.k?x.j+' · '+x.r:x.r)}</small>`,esc(x.pl),x.k||x.j)).join('')}</div>`}
+  list+=`<div class="vl">${L.map(x=>row(`<span class="jp kf">${esc(x.k||x.j)}</span><small class="ro">${esc(x.k?x.j+' · '+x.r:x.r)}</small>`,esc(x.pl),x.j)).join('')}</div>`}
  app.innerHTML=`<div class="bar-run"><button class="x" id="back" aria-label="Wróć">←</button><b style="flex:1">${esc(m.n)}</b><span class="xtag">dodatek</span></div>
  <div class="gr"><h3>${esc(m.d)}</h3>${(XTIPS[id]||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<p class="mute" style="font-size:13px">Ten moduł nie wlicza się do gotowości, treningu dnia ani egzaminu próbnego.</p></div>
  <button class="xgo" id="xgo">${id==='x-facts'?'Quiz z ciekawostek (10 pytań)':'Ćwicz (10 zadań)'}</button>
  <p class="sec" style="margin:16px 2px 8px">${id==='x-facts'?'Wszystkie ciekawostki':'Materiał'}</p>${list}`;
  app.querySelector('#back').onclick=home;app.querySelector('#xgo').onclick=()=>run({title:m.n,n:10,gen:()=>R(m.gens)(),x:id});
  app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>say(b.dataset.sv));
+ app.querySelectorAll('[data-kj]').forEach(b=>b.onclick=()=>{const k=KJ.find(y=>y.k===b.dataset.kj);say(k.exj);soModal(k.k,`<p style="margin:8px 0 0"><b>${esc(k.pl)}</b><br><small>on: ${esc(k.on)} · kun: ${esc(k.kun)}</small><br><span class="kf">${esc(k.ex)}</span> ${esc(k.exj)} — ${esc(k.expl)}</p>`)});
  const cvi=app.querySelector('#cvi');if(cvi){const upd=()=>{const r=jparse(cvi.value);app.querySelector('#cvp').innerHTML=jPreview(r);const js=!r.err&&!r.empty&&r.ops.length?jSentence(r):null;app.querySelector('#cvs').innerHTML=js?`<span class="kf">${esc(js.k)}</span><small class="ro">${esc(js.j)} · ${esc(js.r)}</small><button class="play" data-say="${esc(r.nums.map((n,j)=>(j?OPS[r.ops[j-1]][0]:'')+n).join('')+'は'+r.value+'です')}">▶ wymowa poprawnego zdania</button>`:'';const pb=app.querySelector('#cvs [data-say]');if(pb)pb.onclick=()=>say(pb.dataset.say)};cvi.oninput=upd;app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{cvi.value=b.dataset.ex;upd()})}
  app.querySelectorAll('.yt .ytb').forEach(b=>b.onclick=()=>{const w=b.parentElement,id=w.dataset.yt;w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${+w.dataset.s?'&start='+w.dataset.s:''}${+w.dataset.e?'&end='+w.dataset.e:''}" title="Fragment z YouTube" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`});
  app.querySelectorAll('.scp').forEach(b=>b.onclick=()=>playScene(b.closest('.scene-c'),b));
@@ -1487,13 +1530,13 @@ function finish(ok,extra){const t=ses.task;if(ses.answered)return;ses.answered=t
  const d=todayS();if(!DAYS.includes(d))DAYS.push(d);if(DAYS.length>120)DAYS.splice(0,DAYS.length-120);saveAll();
  const fb=app.querySelector('#fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=`<b>${ok?'Dobrze!':'Niestety nie.'}</b>${extra?' '+extra:''}<span class="ans">${ok?'':'Poprawnie: '}${esc(t.ans)}</span>`;
  if(t.sayAfter&&!ses.cfg.exam)say(t.sayAfter===1?t.say:t.sayAfter);
- act(`<button id="nx">${ses.i+1>=ses.cfg.n?'Zakończ':'Dalej'}</button>`);app.querySelector('#nx').onclick=()=>{ses.i++;next()};app.querySelector('#nx').focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ ses.fAt=Date.now();act(`<button id="nx">${ses.i+1>=ses.cfg.n?'Zakończ':'Dalej'}</button>`);app.querySelector('#nx').onclick=()=>{if(Date.now()-ses.fAt<400)return;ses.i++;next()};app.querySelector('#nx').focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
 
 function rChoice(t){const a=app.querySelector('#area');a.innerHTML=`<div class="opts ${t.g2?'g2':''}">${t.opts.map((o,i)=>`<button class="opt ${t.big?'big':''}" data-i="${i}">${o.h}</button>`).join('')}</div>`;act(`<button disabled>Wybierz odpowiedź</button>`);
  a.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ses.answered)return;const o=t.opts[+b.dataset.i];a.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(t.opts[i].ok)x.classList.add('ok')});if(!o.ok)b.classList.add('bad');finish(o.ok)})}
 function rType(t){const a=app.querySelector('#area');a.innerHTML=`<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. gakkou albo gakkō" style="margin-top:16px;font-size:20px;text-align:center">`;const inp=a.querySelector('#inp');act(`<button class="sec2" id="skip">Nie wiem</button><button id="chk">Sprawdź</button>`);
  const check=()=>{const v=inp.value.trim();if(!v)return;const okE=expand(v)===expand(t.answer),okC=canon(v)===canon(t.answer);inp.disabled=true;finish(okE||okC,!okE&&okC?'(uważaj na długie samogłoski / pisownię)':'')};
- app.querySelector('#chk').onclick=check;app.querySelector('#skip').onclick=()=>{inp.disabled=true;finish(false)};inp.onkeydown=e=>{if(e.key==='Enter')check()};setTimeout(()=>inp.focus({preventScroll:true}),100)}
+ app.querySelector('#chk').onclick=check;app.querySelector('#skip').onclick=()=>{inp.disabled=true;finish(false)};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!ses.answered)check()}};setTimeout(()=>inp.focus({preventScroll:true}),100)}
 function rTiles(t){const a=app.querySelector('#area');const chosen=[];const draw=()=>{const tileH=(x)=>t.kanaOnly?`<span class="jp kf">${esc(x.j)}</span>`:jp(x.j,x.r);a.innerHTML=`<div class="ans-row" id="ar">${chosen.map((ix,k)=>`<button class="tile" data-k="${k}">${tileH(t.tiles[ix])}</button>`).join('')||'<small class="mute" style="align-self:center;padding:0 6px">Dotykaj kafelków poniżej…</small>'}</div><div class="bank">${t.tiles.map((x,i)=>`<button class="tile ${chosen.includes(i)?'used':''}" data-i="${i}">${tileH(x)}</button>`).join('')}</div>`;
   a.querySelectorAll('.bank .tile').forEach(b=>b.onclick=()=>{if(ses.answered)return;const i=+b.dataset.i;if(!chosen.includes(i)){chosen.push(i);draw()}});
   a.querySelectorAll('#ar .tile').forEach(b=>b.onclick=()=>{if(ses.answered)return;chosen.splice(+b.dataset.k,1);draw()});const c=app.querySelector('#chk');if(c)c.disabled=!chosen.length};
@@ -1513,24 +1556,156 @@ function rJMath(t){const a=app.querySelector('#area');const ph=t.mode==='answer'
    const sameEq=!r.ops.length||(r.ops.join()===m.o&&r.nums.join()===[m.a,m.b].join());finish(got===m.c&&sameEq,`Napisałeś: ${fmtN(got)}.`)}
   else{if(r.stated===null){inp.disabled=false;pv.innerHTML='<span class="jerr">Dopisz wynik po は, np. … は ご.</span>';return}
    const sameEq=r.ops.join()===m.o&&r.nums.join()===[m.a,m.b].join();finish(sameEq&&r.stated===m.c,sameEq?`Zapisałeś: ${esc(r.expr)} = ${fmtN(r.stated)}.`:`Zapisałeś inne działanie: ${esc(r.expr)} = ${fmtN(r.stated)}.`)}};
- app.querySelector('#chk').onclick=check;app.querySelector('#skip').onclick=()=>{inp.disabled=true;finish(false)};inp.onkeydown=e=>{if(e.key==='Enter')check()};setTimeout(()=>inp.focus({preventScroll:true}),100)}
+ app.querySelector('#chk').onclick=check;app.querySelector('#skip').onclick=()=>{inp.disabled=true;finish(false)};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!ses.answered)check()}};setTimeout(()=>inp.focus({preventScroll:true}),100)}
 
-/* rysowanie */
-function rDraw(t){const a=app.querySelector('#area');a.innerHTML=`<div class="draw"><div class="cv" id="cv"><div class="guide kf">${t.ch}</div><canvas id="c"></canvas></div><div class="row" style="width:260px"><button id="clr">Wyczyść</button><button id="gd">Pokaż wzór</button></div></div>`;
- const cv=a.querySelector('#cv'),c=a.querySelector('#c'),dpr=Math.min(3,window.devicePixelRatio||1);c.width=260*dpr;c.height=260*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineCap='round';x.lineJoin='round';x.lineWidth=12;x.strokeStyle=getComputedStyle(document.body).color;let drawing=false,any=false,guided=false,last=null;
+
+/* ===== kreski (KanjiVG) i rozpoznawanie rysunku ===== */
+const KVG=(()=>{const AL=[];for(let c=33;c<127;c++)if(![34,39,92,96].includes(c))AL.push(String.fromCharCode(c));const ix={};AL.forEach((c,i)=>ix[c]=i/89);const m={};
+ for(const line of (typeof KVG_RAW!=='undefined'?KVG_RAW:[])){const [ch,...ss]=line.split(' ');m[ch]=ss.map(s=>{const p=[];for(let i=0;i+1<s.length;i+=2)p.push([ix[s[i]],ix[s[i+1]]]);return p})}return m})();
+const plen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
+function resamp(p,n){if(p.length<2)return Array.from({length:n},()=>[p[0][0],p[0][1]]);const L=plen(p);if(L<1e-6)return Array.from({length:n},()=>[p[0][0],p[0][1]]);const I=L/(n-1);const out=[[p[0][0],p[0][1]]];let D=0;let prev=p[0];
+ for(let i=1;i<p.length;i++){let cur=p[i];let d=Math.hypot(cur[0]-prev[0],cur[1]-prev[1]);while(D+d>=I&&out.length<n){const t=(I-D)/d;const q=[prev[0]+t*(cur[0]-prev[0]),prev[1]+t*(cur[1]-prev[1])];out.push(q);prev=q;d=Math.hypot(cur[0]-prev[0],cur[1]-prev[1]);D=0}D+=d;prev=cur}
+ while(out.length<n)out.push([p[p.length-1][0],p[p.length-1][1]]);return out}
+/* wspólna normalizacja całego znaku: środek ramki, skala = dłuższy bok */
+function normS(S){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of S)for(const[x,y]of s){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}const sc=Math.max(x1-x0,y1-y0)||1,cx=(x0+x1)/2,cy=(y0+y1)/2;return S.map(s=>s.map(([x,y])=>[(x-cx)/sc,(y-cy)/sc]))}
+/* chmura punktów ($P, Vatavu i in. 2012) — porównanie niezależne od kolejności i kierunku kresek */
+function cloud(S,N=40){const Ls=S.map(plen),L=Ls.reduce((a,b)=>a+b,0)||1;let pts=[];S.forEach((s,i)=>{const k=Math.max(2,Math.round(N*Ls[i]/L));pts=pts.concat(s.length>1?resamp(s,k):[s[0],s[0]])});
+ let mx=0,my=0;for(const[x,y]of pts){mx+=x;my+=y}mx/=pts.length;my/=pts.length;return pts.map(([x,y])=>[x-mx,y-my])}
+function cdist(A,B,start){const n=A.length,m=B.length,used=new Uint8Array(m);let sum=0,i=start;const w0=n;do{let best=1e9,bi=-1;for(let j=0;j<m;j++)if(!used[j]){const d=Math.hypot(A[i][0]-B[j][0],A[i][1]-B[j][1]);if(d<best){best=d;bi=j}}if(bi>=0)used[bi]=1;const wt=1-((i-start+n)%n)/w0;sum+=wt*(best<1e9?best:0);i=(i+1)%n}while(i!==start);return sum/(n/2)}
+function pdist(A,B){const st=Math.max(1,Math.floor(Math.pow(A.length,.5)));let mn=1e9;for(let i=0;i<A.length;i+=st){mn=Math.min(mn,cdist(A,B,i),cdist(B,A,i%B.length))}return mn}
+const STPL={};const tpl=ch=>{if(STPL[ch])return STPL[ch];const S=KVG[ch];if(!S)return null;const n=normS(S);return STPL[ch]={n:S.length,S:n,c:cloud(n),q:cloud(n,16),R:n.map(s=>resamp(s,14)),L:n.map(plen)}};
+const meanD=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]);return s/a.length};
+/* dopuszczalne warianty liczby kresek (pisownia ręczna) */
+const KVAR={'き':[3],'ぎ':[5],'さ':[2],'ざ':[4],'そ':[2],'ぞ':[4],'り':[1],'ふ':[3],'ぶ':[5],'ぷ':[4],'こ':[1],'ご':[3],'ゆ':[1],'や':[2],'ら':[1],'ほ':[3],'ぼ':[5],'ぽ':[4],'た':[3],'だ':[5],'ゃ':[2]};
+/* user: tablica kresek [[x,y],...] w dowolnym układzie; target: znak; pool: znaki do porównania; strict: kolejność i kierunek liczą się do wyniku */
+function recog(user,target,pool,strict=true){const U0=user.filter(s=>s.length>0);const res={ok:false,score:0,best:null,cand:[],msg:[],un:U0.length,tn:0,order:true,dir:true,count:true,shape:true};
+ const T=tpl(target);if(!T){res.msg.push('Brak wzoru dla tego znaku.');return res}res.tn=T.n;if(!U0.length){res.msg.push('Nic nie narysowano.');return res}
+ const U=normS(U0.map(s=>s.length===1?[s[0],[s[0][0]+1e-3,s[0][1]+1e-3]]:s));const uc=cloud(U);
+ const uq=cloud(U,16);const pre=[...new Set([target,...pool])].map(ch=>{const t=tpl(ch);if(!t)return null;return{ch,t,q:cdist(uq,t.q,0)+cdist(t.q,uq,0)+.1*Math.abs(t.n-U.length)}}).filter(Boolean).sort((a,b)=>a.q-b.q);
+ const short=pre.slice(0,10);if(!short.some(x=>x.ch===target))short.push(pre.find(x=>x.ch===target));
+ const rank=short.map(({ch,t})=>({ch,d:pdist(uc,t.c)+.05*Math.abs(t.n-U.length)})).sort((a,b)=>a.d-b.d);
+ res.cand=rank.slice(0,3);res.best=rank[0].ch;const dT=pdist(uc,T.c);res.score=Math.max(0,Math.min(1,1-(dT-.05)/.45));
+ res.count=U.length===T.n||(KVAR[target]||[]).includes(U.length);
+ if(U.length===T.n){const UR=U.map(s=>resamp(s,14));let bad=0,sum=0;const M=UR.map(u=>T.R.map(t=>Math.min(meanD(u,t),meanD(u,[...t].reverse()))));
+  for(let i=0;i<T.n;i++){const f=meanD(UR[i],T.R[i]),r=meanD(UR[i],[...T.R[i]].reverse());sum+=Math.min(f,r);if(T.L[i]>.28&&r<f*.6&&f>.14)res.dir=false;
+   let bj=0;for(let j=1;j<T.n;j++)if(M[i][j]<M[i][bj])bj=j;if(bj!==i&&T.L[i]>.15&&T.L[bj]>.15&&M[i][bj]<M[i][i]*.55&&M[i][i]>.12)bad++}
+  if(bad)res.order=false;if(sum/T.n>.2)res.shape=false}
+ if(dT>.42)res.shape=false;
+ const ordSum=t=>{if(!t||t.n!==U.length)return null;let s=0;U.forEach((u,i)=>{const a=resamp(u,14);s+=Math.min(meanD(a,t.R[i]),meanD(a,[...t.R[i]].reverse()))});return s/t.n};
+ const oT=ordSum(T);if(oT!==null)for(const c of rank.slice(0,4)){if(c.ch===target)continue;const o=ordSum(tpl(c.ch));if(o!==null&&o<oT*.9){res.best=c.ch;break}}
+ const cls=res.best===target;
+ if(!cls){const b=rank[0].ch;res.msg.push(`To bardziej przypomina ${b}.`)}
+ if(!res.count)res.msg.push(`Ten znak ma ${T.n} ${T.n===1?'kreskę':T.n<5?'kreski':'kresek'}, a narysowano ${U.length}.`);
+ if(cls&&!res.shape)res.msg.push('Kształt odbiega od wzoru.');
+ if(res.count&&!res.order)res.msg.push('Kolejność kresek jest inna niż we wzorze.');
+ if(res.count&&!res.dir)res.msg.push('Co najmniej jedną kreskę narysowano w złym kierunku.');
+ res.ok=cls&&res.count&&res.shape&&(!strict||(res.order&&res.dir));if(!res.ok)res.score=Math.min(res.score,cls?.7:.4);return res}
+
+
+/* ===== animacja kolejności kresek ===== */
+function soPath(p){const P=p.map(([x,y])=>[x*109,y*109]);if(P.length<2)return'';let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+ for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;const c1=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],c2=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];d+=`C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
+function soSVG(ch,o={}){const S=KVG[ch];if(!S)return`<div class="kf" style="font-size:150px;text-align:center">${esc(ch)}</div>`;let t=.15;const sp=o.speed||1;
+ const st=S.map((p,i)=>{const d=(.3+plen(p)*.9)/sp;const h=`<path pathLength="1" style="--t:${t.toFixed(2)}s;--d:${d.toFixed(2)}s" d="${soPath(p)}"/>`;const n=o.nums===false?'':`<text class="n" style="--t:${t.toFixed(2)}s" x="${(p[0][0]*109-4).toFixed(1)}" y="${(p[0][1]*109-2).toFixed(1)}">${i+1}</text>`;t+=d+.12/sp;return[h,n]});
+ return`<svg class="so ${o.anim===false?'':'anim'}" viewBox="0 0 109 109" aria-label="Kolejność kresek: ${esc(ch)}">${o.grid?'<path class="gl" d="M54.5 0V109M0 54.5H109"/>':''}<g class="gh">${S.map(p=>`<path d="${soPath(p)}"/>`).join('')}</g><g class="st">${st.map(x=>x[0]).join('')}</g><g>${st.map(x=>x[1]).join('')}</g></svg>`}
+const soN=ch=>KVG[ch]?KVG[ch].length:0;
+const kres=n=>n===1?'kreska':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'kreski':'kresek';
+function soBox(ch,big){return`<div class="sobox${big?' big':''}" data-so="${esc(ch)}">${soSVG(ch,{grid:1})}</div><div class="sobar"><button class="sorep" data-rep="${esc(ch)}">▶ Jeszcze raz</button><small>${soN(ch)} ${kres(soN(ch))}</small></div>`}
+const soReplay=(root=app)=>root.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const box=b.closest('.soview').querySelector('.sobox');box.innerHTML=soSVG(box.dataset.so,{grid:1})});
+function soModal(ch,info){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card soview"><div style="display:flex;justify-content:space-between;align-items:center"><b class="kf" style="font-size:22px">${esc(ch)}</b><button id="cl" aria-label="Zamknij">×</button></div>${soBox(ch,1)}${info||''}</div>`;document.body.appendChild(m);soReplay(m);m.querySelector('#cl').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
+
+/* ===== rysowanie z rozpoznawaniem kresek ===== */
+function rDraw(t){const a=app.querySelector('#area');const N=soN(t.ch);
+ a.innerHTML=`<div class="draw"><div class="cv${t.trace?' show':''}" id="cv"><div class="ghost">${soSVG(t.ch,{anim:false,nums:false})}</div><div class="anim" id="an"></div><canvas id="c"></canvas></div>
+ <div class="dbtn"><button id="undo">↶ Cofnij</button><button id="clr">Wyczyść</button><button id="so">▶ Kolejność</button></div><small class="mute">${t.trace?'Obrysuj szary wzór w kolejności kresek.':'Narysuj z pamięci.'} Ten znak ma ${N} ${kres(N)}.</small></div>`;
+ const cv=a.querySelector('#cv'),an=a.querySelector('#an'),c=a.querySelector('#c'),dpr=Math.min(3,window.devicePixelRatio||1);c.width=260*dpr;c.height=260*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineCap='round';x.lineJoin='round';x.lineWidth=11;const col=getComputedStyle(document.body).color;
+ const strokes=[];let cur=null,guided=false;
+ const redraw=()=>{x.clearRect(0,0,260,260);x.strokeStyle=col;x.fillStyle=col;for(const s of strokes){if(s.length===1){x.beginPath();x.arc(s[0][0],s[0][1],5.5,0,7);x.fill();continue}x.beginPath();x.moveTo(s[0][0],s[0][1]);for(const p of s.slice(1))x.lineTo(p[0],p[1]);x.stroke()}};
  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*260/r.width,(e.clientY-r.top)*260/r.height]};
- c.onpointerdown=e=>{if(ses.answered)return;drawing=true;any=true;c.setPointerCapture(e.pointerId);last=pos(e);x.beginPath();x.arc(last[0],last[1],6,0,7);x.fillStyle=x.strokeStyle;x.fill();app.querySelector('#chk').disabled=false};
- c.onpointermove=e=>{if(!drawing)return;const p=pos(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p};
- c.onpointerup=c.onpointercancel=()=>{drawing=false};
- a.querySelector('#clr').onclick=()=>{if(ses.answered)return;x.clearRect(0,0,260,260);any=false;app.querySelector('#chk').disabled=true};
- a.querySelector('#gd').onclick=()=>{cv.classList.toggle('show');guided=true};
+ const upd=()=>{app.querySelector('#chk').disabled=!strokes.length};
+ c.onpointerdown=e=>{if(ses.answered)return;e.preventDefault();c.setPointerCapture(e.pointerId);an.innerHTML='';cur=[pos(e)];strokes.push(cur);redraw();upd()};
+ c.onpointermove=e=>{if(!cur)return;const p=pos(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<2)return;cur.push(p);x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(p[0],p[1]);x.stroke()};
+ c.onpointerup=c.onpointercancel=()=>{cur=null};
+ a.querySelector('#undo').onclick=()=>{if(ses.answered)return;strokes.pop();redraw();upd()};
+ a.querySelector('#clr').onclick=()=>{if(ses.answered)return;strokes.length=0;redraw();upd()};
+ a.querySelector('#so').onclick=()=>{if(!ses.answered&&!t.trace)guided=true;an.innerHTML=soSVG(t.ch)};
  act(`<button class="sec2" id="skip">Nie wiem</button><button id="chk" disabled>Sprawdź</button>`);
- app.querySelector('#skip').onclick=()=>{cv.classList.add('show');finish(false)};
- app.querySelector('#chk').onclick=()=>{if(!any)return;const sc=compareDrawing(c,t.ch);cv.classList.add('show');const ok=sc>=.6;finish(ok&&!guided||ok&&sc>=.72,`Zgodność kształtu: ${Math.round(sc*100)}%${guided?' (z podpowiedzią)':''}.`)}}
-function bbox(cnv){const w=cnv.width,h=cnv.height,d=cnv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return x1<0?null:[x0,y0,x1-x0+1,y1-y0+1]}
-function maskFit(cnv,N){const b=bbox(cnv);const m=new Uint8Array(N*N);if(!b)return m;const o=document.createElement('canvas');o.width=o.height=N;const ox=o.getContext('2d');const s=(N-6)/Math.max(b[2],b[3]);const w=b[2]*s,h=b[3]*s;ox.drawImage(cnv,b[0],b[1],b[2],b[3],(N-w)/2,(N-h)/2,w,h);const d=ox.getImageData(0,0,N,N).data;for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>50?1:0;return m}
-function dil(m,N,r){const o=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y*N+x])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N)o[Y*N+X]=1}return o}
-function compareDrawing(user,ch){const g=document.createElement('canvas');g.width=g.height=260;const gx=g.getContext('2d');gx.fillStyle='#000';gx.textAlign='center';gx.textBaseline='middle';gx.font='600 200px "Klee One","M PLUS Rounded 1c",sans-serif';gx.fillText(ch,130,140);const N=48;const U=maskFit(user,N),Gm=maskFit(g,N);const Ud=dil(U,N,3),Gd=dil(Gm,N,3);let u=0,ui=0,gg=0,gi=0;for(let i=0;i<N*N;i++){if(U[i]){u++;if(Gd[i])ui++}if(Gm[i]){gg++;if(Ud[i])gi++}}if(!u||!gg)return 0;const p=ui/u,r=gi/gg;return p+r?2*p*r/(p+r):0}
+ app.querySelector('#skip').onclick=()=>{an.innerHTML=soSVG(t.ch);finish(false)};
+ app.querySelector('#chk').onclick=()=>{if(!strokes.length)return;const r=recog(strokes,t.ch,t.pool||[t.ch],t.strict!==false);an.innerHTML=soSVG(t.ch);cv.classList.add('done');
+  const pct=Math.round(r.score*100);const why=r.msg.length?r.msg.join(' '):'';const okTxt=`Kształt ${pct}%, ${r.un} ${kres(r.un)} w dobrej kolejności.`;
+  const warn=t.strict===false&&r.ok&&(!r.order||!r.dir)?' Uwaga: '+(!r.order?'kolejność kresek inna niż we wzorze. ':'')+(!r.dir?'kierunek którejś kreski jest odwrotny.':''):'';
+  finish(r.ok,(r.ok?(t.strict===false&&(!r.order||!r.dir)?`Kształt ${pct}%.`:okTxt)+warn:why)+(guided&&r.ok?' (po obejrzeniu animacji)':'')+' Animacja pokazuje poprawną kolejność.')}}
+
+/* ===== moduły główne: teoria i praktyka ===== */
+const J2=(j,r)=>jp(j,r,'both');
+const ex=(j,r,pl)=>`<div class="tex"><span class="kf" data-sv="${esc(j)}">${esc(j)}</span><small>${esc(r)}</small><span>${esc(pl)}</span></div>`;
+const tbl=(head,rows)=>`<div class="scroll"><table class="tt"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const blk=(cls,txt)=>`<span class="blk ${cls}">${txt}</span>`;
+const pat=(...b)=>`<div class="pat">${b.join('')}</div>`;
+const K2=(j,r)=>`<span class="kf">${esc(j)}</span> <small class="mute">${esc(r)}</small>`;
+const SEC=(h,body,notes)=>({h,body,notes:notes||[]});
+const kanaGrid=(sc,mode)=>{const L=KANA[sc];const map=new Map(L.map(x=>[sc==='h'?x.c:toHira(x.c),x]));
+ const lay='あいうえお かきくけこ さしすせそ たちつてと なにぬねの はひふへほ まみむめも や_ゆ_よ らりるれろ わ___を ん____ がぎぐげご ざじずぜぞ だぢづでど ばびぶべぼ ぱぴぷぺぽ'.split(' ');
+ return`<div class="kgrid tgrid" data-gm="${mode}">${lay.map(row=>Array.from(row).map(ch=>{const x=map.get(ch);return x?`<button data-k="${x.c}"><span class="kf">${x.c}</span><small>${x.r}</small></button>`:'<button class="e" tabindex="-1"></button>'}).join('')).join('')}</div>`};
+const CONFH=[['さ・ち','lustrzane: さ ma brzuszek w lewo-dół, ち w prawo'],['ぬ・め','ぬ ma pętelkę na końcu, め nie'],['ね・れ・わ','różnią się końcówką: pętla (ね), haczyk w dół (れ), łuk (わ)'],['る・ろ','る kończy się pętelką, ろ nie'],['は・ほ','ほ ma dwie poziome kreski i zamknięty górny brzeg'],['い・り','り ma dłuższą prawą kreskę'],['く・へ','く to „<”, へ to daszek'],['つ・う','う ma kreskę na górze'],['あ・お','お ma kropkę z prawej i inny kształt środka']];
+const CONFK=[['シ・ツ','シ: kreski krótkie ułożone pionowo z lewej, długa kreska od dołu w górę. ツ: kreski krótkie u góry, długa kreska z góry w dół.'],['ソ・ン','ソ: długa kreska z góry w dół. ン: długa kreska od dołu w górę.'],['ク・ケ・タ','ケ ma kreskę poziomą przechodzącą na prawo; タ ma dodatkową kreskę w środku'],['ウ・ワ・フ・ラ','ウ ma kreskę na górze i „nóżki”; ラ ma kreskę poziomą nad hakiem'],['コ・ユ・ロ','ユ ma dłuższą dolną kreskę; ロ jest zamknięte'],['ア・マ','マ ma krótką kreskę w środku skierowaną w dół-prawo'],['ノ・メ・ナ','メ ma kreskę przecinającą; ナ ma poziomą kreskę na górze'],['ヌ・ス','ヌ ma krótką kreskę przecinającą łuk'],['チ・テ','チ ma ukośną kreskę na górze'],['ル・レ','ル ma dwie kreski, レ jedną']];
+const THEORY={
+hira:()=>[
+ SEC('Czym jest hiragana',`<p>Hiragana to 46 podstawowych znaków. Każdy znak to jedna sylaba (np. か = ka), a nie pojedyncza litera. Piszesz nią końcówki gramatyczne, partykuły i słowa japońskie, dla których nie używasz kanji.</p>${ex('わたしは がくせいです。','watashi wa gakusei desu','Jestem studentem.')}`,['Kolejność w tabeli (あいうえお, かきくけこ…) to japoński „alfabet” — tak są ułożone słowniki.','Dotknij znaku w tabeli, żeby go usłyszeć.']),
+ SEC('Tabela znaków',kanaGrid('h','say'),['Wiersze z ゛ i ゜ to te same znaki z dopiskiem — opisane niżej.']),
+ SEC('Czytanie inne niż „literka po literce”',tbl(['Znak','Czytamy','Uwaga'],[[K2('し','shi'),'shi','nie „si”'],[K2('ち','chi'),'chi','nie „ti”'],[K2('つ','tsu'),'tsu','nie „tu”'],[K2('ふ','fu'),'fu','między f a h'],[K2('じ・ぢ','ji'),'ji','brzmią tak samo; prawie zawsze piszemy じ'],[K2('ず・づ','zu'),'zu','prawie zawsze piszemy ず'],[K2('ん','n'),'n / m','przed b, p, m brzmi jak „m”: せんぱい = sempai']]),['Partykuły to wyjątek w zapisie: は czytamy „wa”, へ czytamy „e”, を czytamy „o”.','Przykład: わたしは (watashi wa), がっこうへ (gakkō e).']),
+ SEC('゛ i ゜ — dźwięczne sylaby',`${tbl(['Wiersz','+ ゛','+ ゜'],[[K2('か','ka'),K2('が','ga'),'—'],[K2('さ','sa'),K2('ざ','za'),'—'],[K2('た','ta'),K2('だ','da'),'—'],[K2('は','ha'),K2('ば','ba'),K2('ぱ','pa')]])}`,['゛ (dakuten) to dwie kreseczki w prawym górnym rogu: k→g, s→z, t→d, h→b.','゜ (handakuten) to kółeczko, tylko w wierszu は: h→p.']),
+ SEC('Małe ゃ ゅ ょ — sylaby złożone',`<p>Znak z wiersza „i” + małe ゃ/ゅ/ょ tworzy jedną sylabę.</p>${tbl(['','ゃ','ゅ','ょ'],[[K2('き','ki'),K2('きゃ','kya'),K2('きゅ','kyu'),K2('きょ','kyo')],[K2('し','shi'),K2('しゃ','sha'),K2('しゅ','shu'),K2('しょ','sho')],[K2('ち','chi'),K2('ちゃ','cha'),K2('ちゅ','chu'),K2('ちょ','cho')],[K2('じ','ji'),K2('じゃ','ja'),K2('じゅ','ju'),K2('じょ','jo')]])}${ex('きょうと','Kyōto','Kioto')}`,['Mały znak pisz wyraźnie mniejszy i niżej — や i ゃ to różne rzeczy: びょういん (szpital) vs びよういん (fryzjer).']),
+ SEC('Mała っ — podwojenie',`<p>Mała っ nie ma własnego dźwięku: podwaja następną spółgłoskę i robi krótką pauzę.</p>${ex('きって','kitte','znaczek')}${ex('がっこう','gakkō','szkoła')}`,['きて (kite, „przyjdź”) i きって (kitte, „znaczek”) różnią się tylko pauzą.']),
+ SEC('Długie samogłoski',`${tbl(['Zapis','Czytamy','Przykład'],[['ああ','ā',K2('おかあさん','okāsan')],['いい','ī',K2('おにいさん','oniisan')],['うう','ū',K2('くうき','kūki')],['えい / ええ','ē',K2('せんせい','sensei → sensē')],['おう / おお','ō',K2('がっこう','gakkō')]])}`,['Długie „o” zwykle zapisujemy う (こうこう). Wyjątki z お: おおきい, とおい, とおり, おおい.','Długość zmienia znaczenie: おばさん (ciocia) vs おばあさん (babcia).']),
+ SEC('Znaki łatwe do pomylenia',`<div class="vl">${CONFH.map(([a,b])=>`<div class="cf"><span class="kf">${a}</span><span>${esc(b)}</span></div>`).join('')}</div>`,['Ćwicz je w module „Pisanie hiragany” — rozpoznawanie kresek od razu powie, który znak narysowałeś.'])],
+kata:()=>[
+ SEC('Do czego służy katakana',`<p>Katakana ma te same dźwięki co hiragana, ale służy do słów obcych, imion i nazw zagranicznych, onomatopei i wyróżnień (jak u nas kursywa).</p>${ex('コーヒー','kōhii','kawa')}${ex('ポーランド','Pōrando','Polska')}`,['Znaki katakany są bardziej kanciaste — wiele pochodzi z fragmentów kanji.']),
+ SEC('Tabela znaków',kanaGrid('k','say'),['Dotknij znaku, żeby go usłyszeć.']),
+ SEC('Kreska ー — wydłużenie',`<p>W katakanie długą samogłoskę zapisujemy kreską ー (w pionie — pionową).</p>${ex('ケーキ','kēki','ciasto')}${ex('スーパー','sūpā','supermarket')}`,['W hiraganie zamiast ー dopisuje się samogłoskę (おかあさん).']),
+ SEC('Małe ァ ィ ゥ ェ ォ — dźwięki obce',tbl(['Zapis','Czytamy','Przykład'],[[K2('ファ','fa'),'fa',K2('ファン','fan')],[K2('ティ','ti'),'ti',K2('パーティー','pātii')],[K2('ディ','di'),'di',K2('ディズニー','Dizunii')],[K2('ウィ','wi'),'wi',K2('ウィーン','Wiin (Wiedeń)')],[K2('シェ','she'),'she',K2('シェフ','shefu')],[K2('チェ','che'),'che',K2('チェコ','Cheko (Czechy)')]]),['To zapisy spoza tabeli — pozwalają oddać dźwięki, których japoński nie miał.']),
+ SEC('Mała ッ i zapis polskich nazw',`${ex('ベッド','beddo','łóżko')}${ex('マルチン','Maruchin','Marcin')}${ex('クラクフ','Kurakufu','Kraków')}${ex('ワルシャワ','Warushawa','Warszawa')}`,['Polskie „l” zapisujemy jak „r” (ラ行).','Spółgłoskę bez samogłoski dostaje „u” albo „o”: Kraków → クラクフ, Gdańsk → グダンスク.']),
+ SEC('Znaki łatwe do pomylenia',`<div class="vl">${CONFK.map(([a,b])=>`<div class="cf"><span class="kf">${a}</span><span>${esc(b)}</span></div>`).join('')}</div>`,['シ/ツ i ソ/ン różnią się głównie kierunkiem długiej kreski — dlatego sprawdzanie rysunku zwraca uwagę na kierunek.','Uważaj też na pary z innych zapisów: カ (katakana) i か (hiragana), ロ (katakana) i 口 (kanji „usta”), エ i 工.'])],
+write:sc=>[
+ SEC('Zasady kolejności kresek',`<ol class="tl"><li><b>Z góry na dół</b> — najpierw górne kreski (三, ニ).</li><li><b>Od lewej do prawej</b> — lewa część przed prawą (い, り,川).</li><li><b>Pozioma przed pionową</b>, gdy się krzyżują (十, キ).</li><li><b>Kreska przecinająca całość na końcu</b> (す: najpierw pozioma, potem pionowa z pętlą).</li><li><b>Lewa ukośna przed prawą</b> (ハ, 八).</li><li>゛ i ゜ zawsze na samym końcu, w prawym górnym rogu.</li></ol>`,['Kolejność nie jest „dla zasady” — dzięki niej znak ma dobre proporcje i ręka sama płynnie przechodzi do następnej kreski.','Te same zasady przydadzą się przy kanji.']),
+ SEC('Jak kończyć kreskę',tbl(['Nazwa','Jak','Gdzie zobaczysz'],[['とめ (tome)','zatrzymaj pióro','koniec poziomej w に'],['はね (hane)','odbij lekko w bok','dół pionowej w け, り'],['はらい (harai)','prowadź do końca, zanikając','ノ, ソ, ン']]),['Aplikacja sprawdza kształt, liczbę, kolejność i kierunek kresek. Zakończeń (とめ/はね) nie ocenia, ale warto je ćwiczyć od początku.']),
+ SEC(`Animacja kolejności — wszystkie znaki`,`<div class="soview">${soBox(sc==='h'?'あ':'ア',1)}</div><p class="mute" style="font-size:14px">Wybierz znak z tabeli, żeby zobaczyć, jak go narysować.</p>${kanaGrid(sc,'so')}`,['Numer przy kresce to jej kolejność, a miejsce numeru — początek kreski.','Najpierw obejrzyj animację, potem narysuj znak w praktyce: na początku z szarym wzorem, a gdy go opanujesz — z pamięci.']),
+ SEC('Jak aplikacja sprawdza rysunek',`<p>Twoje kreski są porównywane ze wzorem tego znaku <b>i ze wszystkimi innymi znakami ${sc==='h'?'hiragany':'katakany'}</b>. Zadanie jest zaliczone tylko wtedy, gdy:</p><ul class="tl"><li>rysunek najbardziej przypomina właśnie ten znak (a nie np. ${sc==='h'?'ぬ zamiast め':'ツ zamiast シ'}),</li><li>liczba kresek się zgadza,</li><li>kolejność i kierunek kresek są poprawne,</li><li>kształt nie odbiega za bardzo od wzoru.</li></ul>`,['Jeśli rysunek przypomina inny znak, zobaczysz który — to najszybszy sposób, żeby wyłapać mylone pary.','Kilka znaków (np. き, さ, そ, り) ma dopuszczalny wariant z inną liczbą kresek, bo tak się je często pisze odręcznie.'])],
+vocab:()=>[
+ SEC('Słówka według tematów',`<input id="srch" placeholder="Szukaj (po polsku, rōmaji lub kanie)"><div id="vl" style="margin-top:10px"></div>`,['Dotknij słowa, żeby je usłyszeć.','Uczysz się słówek z kart z zajęć i z piosenki — te same słowa pojawią się na egzaminie.']),
+ SEC('Przydatne regularności',`${tbl(['Wzór','Przykład','Znaczenie'],[['kraj + じん',K2('ポーランドじん','Pōrandojin'),'Polak'],['kraj + ご',K2('にほんご','nihongo'),'język japoński'],['お + rzeczownik',K2('おなまえ','onamae'),'(Pana/Pani) imię — grzecznie'],['nazwisko + さん',K2('やまださん','Yamada-san'),'pan/pani Yamada']])}`,['Wyjątek: angielski to えいご (a nie イギリスご).','さん nigdy nie dodajemy do własnego imienia.'])],
+gram:()=>[
+ SEC('Szkielet zdania',`${pat(blk('t','わたし<b>は</b>'),blk('c','がくせい'),blk('p','です。'))}<p>Japońskie zdanie ma zawsze to samo ułożenie: <b>temat</b> z partykułą は, potem informacja, a <b>orzeczenie na samym końcu</b>.</p>${ex('わたしは がくせいです。','Watashi wa gakusei desu.','Jestem studentem.')}`,['Temat, który jest oczywisty, zwykle się pomija: がくせいです。 też znaczy „Jestem studentem”.','は jako partykułę czytamy „wa”.']),
+ SEC('Cztery formy zdania z です',tbl(['Forma','Wzór','Przykład'],[['twierdzenie','A は B です',K2('これは ほんです。','Kore wa hon desu.')],['pytanie','A は B ですか',K2('これは ほんですか。','Kore wa hon desu ka.')],['przeczenie','A は B ではありません',K2('これは ほんではありません。','Kore wa hon dewa arimasen.')],['odpowiedź','はい、そうです / いいえ、ちがいます',K2('いいえ、ちがいます。','Iie, chigaimasu.')]]),['ではありません = じゃありません = じゃないです — znaczą to samo; ではありません jest najbardziej grzeczne.','W pytaniu nie zmieniamy szyku — wystarczy か na końcu i intonacja w górę.']),
+ SEC('の — czyje? jakie?',`${pat(blk('c','わたし'),blk('x','の'),blk('c','ほん'))}${ex('わたしの ほん','watashi no hon','moja książka')}${ex('にほんの くるま','Nihon no kuruma','japoński samochód')}`,['Rzeczownik przed の opisuje ten po の — odwrotnie niż po polsku („książka mnie” → „moja książka”).','Gdy wiadomo o co chodzi, drugi rzeczownik można pominąć: これは わたしのです。']),
+ SEC('こ・そ・あ・ど — ten, tamten, który',tbl(['','przy mnie','przy tobie','daleko','pytanie'],[['samo (rzecz)','これ','それ','あれ','どれ'],['+ rzeczownik','この','その','あの','どの']]),['これ・それ・あれ stoją samodzielnie: これは ほんです。','この・その・あの zawsze przed rzeczownikiem: この ほんは わたしのです。 Nigdy „この は”.']),
+ SEC('Przymiotniki -i i -na',`${tbl(['','-i: たかい','-na: きれい'],[['przed rzeczownikiem','たかい くるま','きれいな まち'],['na końcu zdania','たかいです','きれいです'],['przeczenie','たかくないです','きれいではありません']])}`,['Wyjątek: いい (dobry) → よくないです.','Pułapka: きれい, ゆうめい, きらい kończą się na „i”, ale są przymiotnikami -na.','Przed rzeczownikiem -na dostaje な, na końcu zdania — nie.']),
+ SEC('Słowa pytające',tbl(['Słowo','Znaczenie','Przykład'],[['だれ','kto',K2('あの ひとは だれですか。','Ano hito wa dare desu ka.')],['だれの','czyj',K2('これは だれの かさですか。','Kore wa dare no kasa desu ka.')],['なん / なに','co',K2('これは なんですか。','Kore wa nan desu ka.')],['どこ','gdzie / skąd',K2('どこの くるまですか。','Doko no kuruma desu ka.')],['どんな','jaki',K2('どんな くにですか。','Donna kuni desu ka.')],['どう','jak',K2('にほんごは どうですか。','Nihongo wa dō desu ka.')]]),['Słowo pytające stoi tam, gdzie w odpowiedzi stanie odpowiedź — szyku się nie zmienia.','なん przed です, なに w innych miejscach (なにを, なにが).']),
+ SEC('Stopniowanie',tbl(['Słowo','Znaczenie','Forma'],[['とても','bardzo','twierdząca'],['すこし / ちょっと','trochę','twierdząca'],['あまり','niezbyt','<b>tylko z przeczeniem</b>'],['ぜんぜん','wcale','<b>tylko z przeczeniem</b>']]),['あまり たかくないです (niezbyt drogie) — nigdy あまり たかいです.']),
+ SEC('Łączenie zdań i końcówki',`${ex('むずかしいですが、おもしろいです。','Muzukashii desu ga, omoshiroi desu.','Trudne, ale ciekawe.')}${tbl(['Końcówka','Funkcja','Przykład'],[['が / けど','ale','…ですが、…'],['ね','prawda?, zgoda','いいですね。'],['よ','nowa informacja dla rozmówcy','おいしいですよ。']])}`,['けど jest bardziej potoczne niż が.'])],
+listen:()=>[
+ SEC('Samogłoski i spółgłoski',`<p>Japońskie samogłoski są krótkie i czyste: a, i, u, e, o. „u” wymawia się bez zaokrąglania ust. „r” leży między polskim r i l — jedno lekkie uderzenie języka.</p>${ex('ありがとう','arigatō','dziękuję')}`,['Japoński prawie nie ma zbitek spółgłosek — po każdej spółgłosce (poza ん) jest samogłoska.']),
+ SEC('Długość, pauza i ん',tbl(['Zjawisko','Para','Różnica'],[['długa samogłoska',K2('おばさん / おばあさん','obasan / obāsan'),'ciocia / babcia'],['っ (pauza)',K2('きて / きって','kite / kitte'),'przyjdź / znaczek'],['ん przed b, p, m',K2('せんぱい','sempai'),'brzmi jak m']]),['Długość i pauzę trzeba usłyszeć — w zadaniach ze słuchania zwracaj na nie największą uwagę.']),
+ SEC('Ciche i, u',`<p>Między bezdźwięcznymi spółgłoskami i na końcu です／ます „u” i „i” prawie znikają.</p>${ex('です','des(u)','jest')}${ex('すき','s(u)ki','lubić')}${ex('します','shimas(u)','robię')}`,['To dlatego słyszysz „des”, a piszesz です.']),
+ SEC('Akcent i intonacja',`<p>Japoński ma akcent tonalny (wysoko–nisko), a nie siłowy. Pytanie z か kończy się intonacją w górę.</p>${ex('はし','hashi','pałeczki / most — różnią się tonem')}`,['Na tym poziomie wystarczy naśladować lektora — powtarzaj całe zdania, nie pojedyncze sylaby.'])]};
+THEORY.speak=()=>[...THEORY.listen(),SEC('Jak ćwiczyć mówienie',`<ul class="tl"><li>Najpierw posłuchaj wzoru, potem powiedz całe zdanie płynnie.</li><li>Mów normalnym tempem — rozpoznawanie mowy gorzej radzi sobie z sylabizowaniem.</li><li>Jeśli mikrofon nie działa, oceń się sam: powtórz 2–3 razy i porównaj z wzorem.</li></ul>`,['Rozpoznawanie mowy działa w przeglądarce (np. Chrome) i może wysyłać nagranie do dostawcy przeglądarki — aplikacja nagrań nie zapisuje.'])];
+const thSec=s=>`<section class="th"><div class="thm"><h3>${esc(s.h)}</h3>${s.body}</div>${s.notes.length?`<aside class="thn">${s.notes.map(n=>`<p>${esc(n)}</p>`).join('')}</aside>`:''}</section>`;
+const PRACT={hira:'Czytanie znaków i słów, wybór znaku do sylaby, układanie słów z kafelków.',kata:'Czytanie znaków i słów obcych, wybór znaku, układanie słów z kafelków.',hwrite:'Rysowanie znaków palcem: najpierw obrysowujesz wzór, potem piszesz z pamięci. Sprawdzane są kształt, liczba, kolejność i kierunek kresek.',kwrite:'Rysowanie znaków katakany: obrysowywanie wzoru, potem pisanie z pamięci. Sprawdzane są kształt, liczba, kolejność i kierunek kresek.',vocab:'Znaczenie słów w obie strony i obrazki.',gram:'Układanie zdań, tłumaczenie, partykuły, przeczenia i odpowiedzi.',listen:'Rozpoznawanie słów, sylab i zdań ze słuchu.',speak:'Wymowa słów i zdań z rozpoznawaniem mowy.'};
+function modScreen(id,tab){const m=MODS.find(x=>x.id===id);top.style.display='none';tab=tab||st.mtab||'th';st.mtab=tab;const p=Math.round(mastery(id)*100);
+ const th=id==='hwrite'?THEORY.write('h'):id==='kwrite'?THEORY.write('k'):(THEORY[id]||(()=>[]))();
+ let weak='';if(UNIV[id]){const ks=UNIV[id]();const lst=ks.map(k=>({k,s:S[k]||0})).sort((a,b)=>a.s-b.s).slice(0,12);const lab=k=>{const c=k.split(':').slice(1).join(':');const v=V.find(v=>v.id===k);return v?v.j:c.length<4?c:c};weak=`<p class="sec" style="margin:16px 2px 8px">Najsłabsze</p><div class="chips">${lst.map(x=>`<button class="kf" ${/write/.test(id)?`data-so="${esc(lab(x.k))}"`:''}>${esc(lab(x.k))}</button>`).join('')}</div>`}
+ app.innerHTML=`<div class="bar-run"><button class="x" id="back" aria-label="Wróć">←</button><b style="flex:1">${esc(m.n)}</b><small>${p}%</small></div>
+ <div class="tabs mt"><button data-tab="th" class="${tab==='th'?'on':''}">Teoria</button><button data-tab="pr" class="${tab==='pr'?'on':''}">Praktyka</button></div>
+ ${tab==='th'?th.map(thSec).join('')+`<button class="xgo" id="go2" style="background:var(--ai);border-color:var(--ai)">Przejdź do praktyki</button>`:`<div class="gr"><h3>${esc(m.d)}</h3><p>${esc(PRACT[id]||'')}</p><span class="mb" style="display:block;height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:${p}%;background:var(--ai)"></i></span><small>${p}% opanowane</small></div><button class="xgo" id="go" style="background:var(--ai);border-color:var(--ai)">Ćwicz (12 zadań)</button>${weak}`}`;
+ app.querySelector('#back').onclick=home;app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>modScreen(id,b.dataset.tab));
+ const go=()=>run({title:m.n,n:12,gen:()=>R(GENS[id])(),mod:id});const g1=app.querySelector('#go'),g2=app.querySelector('#go2');if(g1)g1.onclick=go;if(g2)g2.onclick=()=>modScreen(id,'pr');
+ app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>say(b.dataset.sv));
+ app.querySelectorAll('.tgrid[data-gm="say"] [data-k]').forEach(b=>b.onclick=()=>say(b.dataset.k));
+ app.querySelectorAll('.tgrid[data-gm="so"] [data-k]').forEach(b=>b.onclick=()=>{const v=app.querySelector('.soview');v.innerHTML=soBox(b.dataset.k,1);soReplay(v);say(b.dataset.k);v.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ app.querySelectorAll('.chips [data-so]').forEach(b=>b.onclick=()=>soModal(b.dataset.so));
+ soReplay();
+ if(id==='vocab'&&tab==='th'){const vl=app.querySelector('#vl'),inp=app.querySelector('#srch');const drawV=()=>{const q=inp.value.trim().toLowerCase();let h='';for(const c in CAT){const items=V.filter(v=>v.c===c&&(!q||v.pl.toLowerCase().includes(q)||v.r.toLowerCase().includes(q)||canon(v.r).includes(canon(q)||'#')||v.j.includes(q)));if(!items.length)continue;h+=`<p class="sec">${CAT[c]}</p><div class="vl">${items.map(v=>`<button data-sv="${esc(wSay(v))}"><span>${v.e?v.e+' ':''}${jw(v)}</span><span>${esc(v.pl)}</span></button>`).join('')}</div>`}vl.innerHTML=h||'<p class="mute">Brak wyników.</p>';vl.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>say(b.dataset.sv))};inp.oninput=drawV;drawV()}
+ window.scrollTo(0,0)}
 
 /* mówienie */
 function rSpeak(t){const a=app.querySelector('#area');const can=!sttBroken;a.innerHTML=`<button class="play lg" id="mdl">▶ Posłuchaj wzoru</button>${can?`<button class="mic" id="mic">Mów</button><p class="mute" id="heard" style="text-align:center;min-height:1.5em"></p>`:`<p class="mute" style="text-align:center">Posłuchaj, powtórz na głos 2–3 razy i oceń się uczciwie.</p>`}`;
@@ -1549,7 +1724,7 @@ function done(){try{speechSynthesis.cancel()}catch(e){}const n=ses.i,ok=ses.ok,p
  ${ses.mist.length?`<div class="mist"><b>Do powtórki:</b>${ses.mist.map(m=>`<div class="kf">${esc(m)}</div>`).join('')}</div>`:''}
  <div class="row" style="margin-top:18px"><button id="again">Jeszcze raz</button><button id="menu" style="background:var(--ai);color:var(--paper);border-color:var(--ai);font-weight:800">Menu</button></div>
  <a class="btn fb2" style="margin-top:10px" href="${FORM_URL}" target="_blank" rel="noopener">Coś było nie tak? Zgłoś problem / zmianę</a></div>`;
- app.querySelector('#again').onclick=()=>run(ses.cfg);const xc=ses.cfg.x;app.querySelector('#menu').onclick=()=>xc?xmod(xc):home();window.scrollTo(0,0)}
+ app.querySelector('#again').onclick=()=>run(ses.cfg);const xc=ses.cfg.x,mc=ses.cfg.mod;app.querySelector('#menu').onclick=()=>xc?xmod(xc):mc?modScreen(mc,'pr'):home();window.scrollTo(0,0)}
 
 /* ---- ściąga ---- */
 const GRAM=[['A は B です — „A jest B”','わたしは がくせいです。|Watashi wa gakusei desu. — Jestem studentem.','Pytanie: dodaj か → ですか。 Przeczenie: ではありません (lub じゃありません). Odpowiedzi: はい、そうです / いいえ、ちがいます. Partykułę は czytamy „wa”.'],

@@ -111,3 +111,14 @@ Po zmianie `index.html` podbij `VERSION` w `sw.js` (np. `ns-v2`), żeby telefony
 | `manifest.webmanifest`, `icon-*.png`, `icon.svg` | instalacja na ekranie głównym |
 
 Licencja: MIT.
+
+### Moduły: teoria i praktyka
+
+Każdy moduł główny ma dwie zakładki: **Teoria** (tekst z notatkami obok, tabele, przykłady z odsłuchem) i **Praktyka** (12 zadań + lista najsłabszych elementów). Pisanie hiragany i katakany to osobne moduły (`hwrite`, `kwrite`) z własnym postępem (klucze `dh:` / `dk:`).
+
+### Rysowanie znaków
+
+- `kvg.js` — kształt i kolejność kresek 233 znaków (71 hiragany, 71 katakany, 91 kanji z dodatków) z projektu [KanjiVG](https://kanjivg.tagaini.net), Ulrich Apel, licencja **CC BY-SA 3.0**. Ścieżki są uproszczone do łamanych i zakodowane po 2 znaki ASCII na punkt. Ten plik pozostaje na licencji CC BY-SA 3.0, reszta kodu na MIT.
+- Animacja kolejności: `soSVG()` rysuje kreski po kolei (CSS `stroke-dashoffset`) z numerami.
+- Sprawdzanie: `recog()` porównuje kreski użytkownika ze wzorem **i ze wszystkimi znakami danego pisma**. Robi to chmurą punktów ($P) niezależną od kolejności, a potem porównuje kreska po kresce z najbliższymi rywalami. Zaliczenie wymaga, żeby rysunek był najbliższy właśnie temu znakowi, liczba kresek się zgadzała (wyjątki w `KVAR`), kształt był w progu oraz, w kanie, poprawne były kolejność i kierunek. W kanji kolejność i kierunek są tylko podpowiedzią.
+- Testy syntetyczne (zniekształcone rysunki): przy dużym niechlujstwie przechodzi 93% poprawnej hiragany, 98% katakany i 98% kanji. Przy parach podobnych znaków przechodzi 1 obcy znak na 1344 próby, a losowe bazgroły 0 na 200.

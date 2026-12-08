@@ -1,6 +1,6 @@
 // Nihongo Sprint — offline cache. Zmień VERSION przy każdym wydaniu, żeby testerzy dostali nową wersję.
-const VERSION = 'ns-v8';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './warunki-uslugi.html', './warunki-korzystania.html'];
+const VERSION = 'ns-v9';
+const CORE = ['./', './index.html', './kvg.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './warunki-uslugi.html', './warunki-korzystania.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   // Strona: najpierw sieć (świeża wersja), offline z pamięci.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => {
-      const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r;
+      const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', './kvg.js', copy)); return r;
     }).catch(() => caches.match('./index.html')));
     return;
   }
