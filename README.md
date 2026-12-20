@@ -127,6 +127,10 @@ Każdy moduł główny ma dwie zakładki: **Teoria** (tekst z notatkami obok, ta
 
 Tablica `CHANGELOG` w `index.html` (najnowszy wpis na górze). Nowa zmiana to nowy obiekt z **unikalnym** `id`, datą `d` (RRRR-MM-DD), tytułem `t` i listą punktów `i`. Czerwona plakietka na ekranie głównym liczy wpisy, których użytkownik jeszcze nie widział (lista przeczytanych `id` w localStorage: `ns_seenLog`). Po otwarciu zakładki wszystkie wpisy są oznaczane jako przeczytane. Nowy użytkownik widzi jako nieprzeczytany tylko najnowszy wpis.
 
-### Egzamin próbny
+### Egzamin próbny (arkusz)
 
-`examList()` składa egzamin z 12 losowych pytań ABCD (`EXAM_ABC`: słówka, znaki, zwroty, dialogi `DIAL`, partykuły, tłumaczenia, przeczenia, czytanie hiragany, poprawny zapis ze słuchu) i 5 zadań otwartych (`EXAM_OPEN`: słowo PL→JP, dyktando, zwrot w sytuacji, luka w zdaniu, przeczenie przymiotnika). Odpowiedzi otwarte sprawdza `gradeOpen()`: przyjmuje rōmaji albo hiraganę (katakana zamieniana na hiraganę, ー i zapis długich samogłosek tolerowane z uwagą). Pole „Pisz hiraganą palcem” rozpoznaje pojedyncze znaki przez `recog()` i proponuje 3–4 najbliższe.
+`examSheet()` pokazuje cały test na jednej „kartce A4” z zegarem 30 minut (`SHEET_MIN`). `buildSheet()` składa go z dwóch części:
+- **Część I, 12 pytań ABCD:** 1–2 z teorii (`THQ`) i reszta z `EXAM_ABC`: słówka, znaki, zwroty, dialogi `DIAL`, partykuły, tłumaczenia w obie strony, przeczenia, odpowiedzi na pytania, czytanie hiragany, poprawny zapis.
+- **Część II, 6 zadań otwartych:** zawsze zdanie „Jestem studentem PJATK” (`PJATK`) i tłumaczenie zdania PL→JP (`G.oSent`), do tego 4 z `EXAM_OPEN` (słowo PL→JP, przeciwieństwo `ANT`, zwrot w sytuacji, luka w zdaniu, przeczenie przymiotnika).
+
+Sam tekst, bez zadań ze słuchu. Po oddaniu (albo po upływie czasu) każde zadanie dostaje ✓/✗ i poprawną odpowiedź. Odpowiedzi otwarte sprawdza `gradeOpen()`: przyjmuje rōmaji albo hiraganę, a długie samogłoski zapisane inaczej zalicza z uwagą. Przycisk ✍ otwiera pole do pisania hiragany palcem (rozpoznawanie przez `recog()`), a 🖨 drukuje arkusz.
