@@ -122,3 +122,11 @@ Każdy moduł główny ma dwie zakładki: **Teoria** (tekst z notatkami obok, ta
 - Animacja kolejności: `soSVG()` rysuje kreski po kolei (CSS `stroke-dashoffset`) z numerami.
 - Sprawdzanie: `recog()` porównuje kreski użytkownika ze wzorem **i ze wszystkimi znakami danego pisma**. Robi to chmurą punktów ($P) niezależną od kolejności, a potem porównuje kreska po kresce z najbliższymi rywalami. Zaliczenie wymaga, żeby rysunek był najbliższy właśnie temu znakowi, liczba kresek się zgadzała (wyjątki w `KVAR`), kształt był w progu oraz, w kanie, poprawne były kolejność i kierunek. W kanji kolejność i kierunek są tylko podpowiedzią.
 - Testy syntetyczne (zniekształcone rysunki): przy dużym niechlujstwie przechodzi 93% poprawnej hiragany, 98% katakany i 98% kanji. Przy parach podobnych znaków przechodzi 1 obcy znak na 1344 próby, a losowe bazgroły 0 na 200.
+
+### Nowości (changelog)
+
+Tablica `CHANGELOG` w `index.html` (najnowszy wpis na górze). Nowa zmiana to nowy obiekt z **unikalnym** `id`, datą `d` (RRRR-MM-DD), tytułem `t` i listą punktów `i`. Czerwona plakietka na ekranie głównym liczy wpisy, których użytkownik jeszcze nie widział (lista przeczytanych `id` w localStorage: `ns_seenLog`). Po otwarciu zakładki wszystkie wpisy są oznaczane jako przeczytane. Nowy użytkownik widzi jako nieprzeczytany tylko najnowszy wpis.
+
+### Egzamin próbny
+
+`examList()` składa egzamin z 12 losowych pytań ABCD (`EXAM_ABC`: słówka, znaki, zwroty, dialogi `DIAL`, partykuły, tłumaczenia, przeczenia, czytanie hiragany, poprawny zapis ze słuchu) i 5 zadań otwartych (`EXAM_OPEN`: słowo PL→JP, dyktando, zwrot w sytuacji, luka w zdaniu, przeczenie przymiotnika). Odpowiedzi otwarte sprawdza `gradeOpen()`: przyjmuje rōmaji albo hiraganę (katakana zamieniana na hiraganę, ー i zapis długich samogłosek tolerowane z uwagą). Pole „Pisz hiraganą palcem” rozpoznaje pojedyncze znaki przez `recog()` i proponuje 3–4 najbliższe.
