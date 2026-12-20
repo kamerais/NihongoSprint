@@ -129,8 +129,9 @@ Tablica `CHANGELOG` w `index.html` (najnowszy wpis na górze). Nowa zmiana to no
 
 ### Egzamin próbny (arkusz)
 
-`examSheet()` pokazuje cały test na jednej „kartce A4” z zegarem 30 minut (`SHEET_MIN`). `buildSheet()` składa go z dwóch części:
-- **Część I, 12 pytań ABCD:** 1–2 z teorii (`THQ`) i reszta z `EXAM_ABC`: słówka, znaki, zwroty, dialogi `DIAL`, partykuły, tłumaczenia w obie strony, przeczenia, odpowiedzi na pytania, czytanie hiragany, poprawny zapis.
-- **Część II, 6 zadań otwartych:** zawsze zdanie „Jestem studentem PJATK” (`PJATK`) i tłumaczenie zdania PL→JP (`G.oSent`), do tego 4 z `EXAM_OPEN` (słowo PL→JP, przeciwieństwo `ANT`, zwrot w sytuacji, luka w zdaniu, przeczenie przymiotnika).
+`examSheet()` pokazuje cały test na jednej „kartce A4” z zegarem 30 minut (`SHEET_MIN`). `buildSheet()` składa go z trzech części (razem 20 pkt):
+- **Część I, 12 pytań ABCD** z `EXAM_ABC`: słówka, znaki, zwroty, dialogi `DIAL`, partykuły, tłumaczenia w obie strony, przeczenia, odpowiedzi na pytania, czytanie hiragany, poprawny zapis.
+- **Część II, 6 zadań otwartych:** zawsze zdanie „Jestem studentem PJATK” (`PJATK`) i tłumaczenie zdania PL→JP (`G.oSent`), do tego 4 z `EXAM_OPEN`.
+- **Część III, 2 zadania z teorii** (`TH`, wzorowane na kartce „Ćwiczenia do egzaminu końcowego”): narodowość/język, przedstawienie się (3 zdania), zwroty w parach, zaimki osobowe, konstrukcja zdania, 4 formy zdania, „tak, zgadza się / nie, jest inaczej”, dwa pytania o narodowość, zaimki pytające (odpowiedź po polsku), partykuła の. Każde zadanie ma kilka pól, a punkt dzieli się na pola (`scoreMulti`). Pola oznaczone `set` przyjmują odpowiedzi w dowolnej kolejności.
 
-Sam tekst, bez zadań ze słuchu. Po oddaniu (albo po upływie czasu) każde zadanie dostaje ✓/✗ i poprawną odpowiedź. Odpowiedzi otwarte sprawdza `gradeOpen()`: przyjmuje rōmaji albo hiraganę, a długie samogłoski zapisane inaczej zalicza z uwagą. Przycisk ✍ otwiera pole do pisania hiragany palcem (rozpoznawanie przez `recog()`), a 🖨 drukuje arkusz.
+Sam tekst, bez zadań ze słuchu. Pod japońskim tekstem nie ma rōmaji. Odpowiedzi otwarte sprawdza `gradeOpen()` (rōmaji albo hiragana). ✍ otwiera pisanie hiragany palcem, 🖨 drukuje arkusz.
