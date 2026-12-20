@@ -65,7 +65,10 @@ small,.mute{color:var(--mute)}
 .oin.tgt{background:#eef2ff}
 .line .hw{min-height:40px;min-width:44px;padding:4px 8px;font-size:18px}
 .qres{font-size:14px;margin-top:4px}.qres span{display:block;color:#5b606b}
-.qq.ok .qres b{color:#2f9e44}.qq.bad .qres b{color:#e5484d}
+.qq.ok .qres b{color:#2f9e44}.qq.bad .qres b{color:#e5484d}.qq.half .qres b{color:#d9822b}
+.qt2{font-weight:700;font-size:15px}.mf{display:grid;gap:6px;margin-top:6px}.mrow{display:grid;grid-template-columns:1fr;gap:2px;align-items:center}
+@media(min-width:560px){.mrow{grid-template-columns:minmax(110px,34%) 1fr;gap:4px 8px}.fres{grid-column:2}}
+.mlab{font-size:14px;font-weight:600}.mrow .line{margin-top:0}.mrow .oin{font-size:18px}.fres{font-size:13px}.mrow.fok .fres{color:#2f9e44}.mrow.fbad .fres{color:#e5484d}
 .asum{display:grid;gap:2px;border:2px solid;border-radius:12px;padding:10px 12px;margin-top:10px}.asum.ok{border-color:#2f9e44}.asum.bad{border-color:#e5484d}.asum b{font-size:20px}
 .warn{margin-top:14px;background:#fff4e5;border:1.5px solid #f0a020;border-radius:10px;padding:10px;font-size:14px}
 .hwp{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:2px solid var(--ai);box-shadow:0 -6px 20px rgba(0,0,0,.2);padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
@@ -963,32 +966,54 @@ G.oAnt=()=>{const pr=R(ANT),rev=Math.random()<.5,a=W(rev?pr[1]:pr[0]),b=W(rev?pr
 const EXAM_ABC=[G.vMean,G.vRev,()=>G.kRead('h'),()=>R([G.kRead,G.kPick])('k'),G.pGreet,G.dGap,G.dGap,G.part,G.trans,G.neg,G.spell,G.readS,G.ans];
 const EXAM_OPEN=[G.oWord,G.oAnt,G.oGreet,G.oGap,G.oNeg];
 
+
 /* --- arkusz egzaminu: teoria, PJATK, tłumaczenie zdania --- */
-const THQ=[
- ['Jak czytamy partykułę は w zdaniu わたしは がくせいです?',['wa','ha','ba','o']],
- ['Jak czytamy partykułę を?',['o','wa','e','n']],
- ['Co oznaczają dwie kreseczki ゛ przy znaku か (が)?',['dźwięczną spółgłoskę: k → g','wydłużenie samogłoski','podwojenie spółgłoski','zmianę k → p']],
- ['Co robi mała っ, np. w きって?',['podwaja następną spółgłoskę (krótka pauza)','wydłuża poprzednią samogłoskę','oznacza pytanie','zmienia ton sylaby']],
- ['Który przymiotnik jest przymiotnikiem -na?',['きれい','おおきい','たかい','あかい']],
- ['Jak brzmi przeczenie przymiotnika いい (dobry)?',['よくないです','いくないです','いいではありません','いいくないです']],
- ['Gdzie w japońskim zdaniu stoi orzeczenie (np. です)?',['na samym końcu','na początku','zaraz po temacie','w dowolnym miejscu']],
- ['Uzupełnij: ＿＿ ほんは わたしのです。',['この','これ','それ','あれ']],
- ['Słowa あまり i ぜんぜん łączymy z formą:',['przeczącą','twierdzącą','pytającą','dowolną']],
- ['Do czego służy głównie katakana?',['do słów obcych i zagranicznych nazw','do końcówek gramatycznych','do partykuł','wyłącznie do liczb']],
- ['Jak zapisujemy długie „ō” w hiraganie, np. w gakkō?',['dopisując う: がっこう','dopisując お: がっこお','kreską ー: がっこー','małą っ: がっこっ']],
- ['Która zasada kolejności kresek jest poprawna?',['z góry na dół i od lewej do prawej','z dołu do góry','od prawej do lewej','kolejność jest dowolna']]];
-G.theory=()=>{const i=Math.floor(Math.random()*THQ.length),[q,o]=THQ[i];return{kind:'choice',cat:'gram',keys:['g:th'+i],title:'Teoria',q:`<span class="pl">${esc(q)}</span>`,opts:shuf(o.map((x,k)=>({h:/[ぁ-ゖ]/.test(x)?`<span class="kf">${esc(x)}</span>`:esc(x),ok:k===0}))),ans:o[0]}};
 const PJATK={j:'わたしは ポーランド にほん じょうほう こうか だいがくの がくせいです',r:'Watashi wa Pōrando Nihon Jōhō Kōka Daigaku no gakusei desu',k:'私はポーランド日本情報工科大学の学生です'};
 G.oPjatk=()=>{const v=[A1(PJATK.j,PJATK.r,PJATK.k),A1(PJATK.j.replace(/です$/,''),PJATK.r.replace(/ desu$/,''),PJATK.k.replace(/です$/,'')),A1(PJATK.j,PJATK.r,'わたしはポーランド日本情報工科大学のがくせいです')];
  return{kind:'open',cat:'gram',keys:['g:pjatk'],title:'Przetłumacz na japoński',q:`<span class="pl">Jestem studentem Polsko-Japońskiej Akademii Technik Komputerowych.</span>`,answers:v,ans:`${PJATK.j}。 (${PJATK.r}.)`}};
 G.oSent=()=>{const s=sent();const j=toHira(sJ(s.t)).replace(/。$/,''),r=sR(s.t,s.q);const v=[A1(j,r,sK(s.t))];if(j.includes('ではありません'))v.push(A1(j.replace('ではありません','じゃありません'),r.replace('dewa arimasen','ja arimasen')));
  return{kind:'open',cat:'gram',keys:[s.key],title:'Przetłumacz zdanie na japoński',q:`<span class="pl">${esc(s.pl)}</span>`,answers:v,ans:`${sJ(s.t)} (${r})`}};
 const SHEET_MIN=30;
-function buildSheet(){const nTh=Math.random()<.5?1:2;const abc=[...Array(nTh)].map(()=>G.theory);
- const P1=shuf([...abc,...shuf(EXAM_ABC).slice(0,12-nTh)]);const P2=[G.oPjatk,G.oSent,...shuf(EXAM_OPEN).slice(0,4)];
+function buildSheet(){const P1=shuf(EXAM_ABC).slice(0,12);const P2=[G.oPjatk,G.oSent,...shuf(EXAM_OPEN).slice(0,4)];const P3=shuf(TH.map((f,i)=>[f,i])).slice(0,2);
  const mk=(g,part)=>{for(let i=0;i<10;i++){try{const t=g();if(t&&!t.play&&(t.kind!=='choice'||t.opts.length===4))return Object.assign(t,{part})}catch(e){}}return Object.assign(G.vMean(),{part})};
  const out=[];const seen=new Set();for(const g of P1){let t;for(let i=0;i<6;i++){t=mk(g,1);const k=t.title+'|'+t.ans;if(!seen.has(k)){seen.add(k);break}}out.push(t)}
- for(const g of P2)out.push(mk(g,2));return out}
+ for(const g of P2)out.push(mk(g,2));for(const [f,i] of P3)out.push(Object.assign(f(),{kind:'multi',cat:'gram',keys:['g:th:'+i],part:3}));return out}
+
+
+/* --- część III arkusza: teoria w stylu kartek z ćwiczeniami (zadania z kilkoma polami) --- */
+const plN2=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const jpOk=(...alts)=>{const f=v=>gradeOpen(String(v).replace(/^[\s\-‐~〜]+/,''),alts.map(a=>A1(a[0],a[1])))>0;f.ex=alts[0];return f};
+const plOk=(...alts)=>{const f=v=>{const u=plN2(v);return!!u&&alts.some(a=>plN2(a)===u)};f.ex=[alts[0],alts[0]];return f};
+const roOf=v=>{v=String(v).trim();return/[ぁ-ゖァ-ヺ]/.test(v)&&!/[a-z]/i.test(v)?kana2r(stripA(toHira(v))):roTok(v)};
+const F=(lab,chk,ans,pl)=>({lab,chk,ans,pl:!!pl});
+const TH=[
+ ()=>({title:'Jak tworzymy narodowość i nazwę języka?',q:'Podaj końcówki i po jednym przykładzie.',fields:[F('narodowość: kraj + …',jpOk(['じん','jin']),'じん (jin)'),F('język: kraj + …',jpOk(['ご','go']),'ご (go)'),F('Polak / Polka',jpOk(['ぽーらんどじん','Pōrandojin']),'ポーランドじん (Pōrandojin)'),F('język japoński',jpOk(['にほんご','nihongo']),'にほんご (nihongo)')],ans:'kraj + じん = narodowość, kraj + ご = język'}),
+ ()=>({title:'Jak się przedstawisz po japońsku? (3 zdania)',q:'Napisz trzy zdania, w dowolnej kolejności, z własnym imieniem.',set:1,fields:[F('',jpOk(['はじめまして','hajimemashite']),'はじめまして (Hajimemashite)'),F('',v=>/^(watashi|boku)(wa|ha).+desu$/.test(expand(roOf(v)))&&!/^(watashi|boku)(wa|ha)desu$/.test(expand(roOf(v))),'わたしは ＿＿です (Watashi wa ＿＿ desu)'),F('',jpOk(['どうぞよろしくおねがいします','dōzo yoroshiku onegai shimasu'],['どうぞよろしく','dōzo yoroshiku'],['よろしくおねがいします','yoroshiku onegai shimasu']),'どうぞ よろしく おねがいします (Dōzo yoroshiku onegai shimasu)')],ans:'はじめまして。わたしは ＿＿です。どうぞ よろしく おねがいします。'}),
+ ()=>{const P=[
+   ['Co mówimy, kiedy wychodzimy z domu / wracamy do domu?',[['wychodzę z domu',['いってきます','ittekimasu']],['wracam do domu',['ただいま','tadaima']]]],
+   ['Co mówimy, kiedy ktoś wychodzi z domu / wraca do domu?',[['ktoś wychodzi',['いってらっしゃい','itterasshai']],['ktoś wraca',['おかえりなさい','okaerinasai'],['おかえり','okaeri']]]],
+   ['Co mówimy przed i po posiłku?',[['przed posiłkiem',['いただきます','itadakimasu']],['po posiłku',['ごちそうさまでした','gochisōsama deshita'],['ごちそうさま','gochisōsama']]]],
+   ['Jak jest „dziękuję”, a jak „przepraszam”?',[['dziękuję',['ありがとうございます','arigatō gozaimasu'],['ありがとう','arigatō'],['どうもありがとう','dōmo arigatō']],['przepraszam',['すみません','sumimasen'],['ごめんなさい','gomennasai']]]],
+   ['Jak przeprosić za spóźnienie i jak powiedzieć „nie rozumiem”?',[['przepraszam za spóźnienie',['おくれてすみません','okurete sumimasen']],['nie rozumiem',['わかりません','wakarimasen']]]],
+   ['Jakie mamy możliwości przywitania się?',[['rano',['おはようございます','ohayō gozaimasu'],['おはよう','ohayō']],['w ciągu dnia',['こんにちは','konnichiwa']],['wieczorem',['こんばんは','konbanwa']]]],
+   ['Jakie mamy możliwości pożegnania się? (podaj dwie)',[['',['さようなら','sayōnara'],['じゃあね','jā ne'],['またね','mata ne'],['おやすみなさい','oyasuminasai']],['',['さようなら','sayōnara'],['じゃあね','jā ne'],['またね','mata ne'],['おやすみなさい','oyasuminasai']]],1]];
+  const [t,rows,set]=R(P);return{title:t,q:'',set,fields:rows.map(([l,...al])=>F(l,jpOk(...al),al.map(a=>`${a[0]} (${a[1]})`).join(' / '))),ans:rows.map(([l,...al])=>(l?l+': ':'')+al[0][0]).join('; ')}},
+ ()=>{const Z=[['ja','わたし','watashi'],['ty','あなた','anata'],['on','かれ','kare'],['ona','かのじょ','kanojo'],['my','わたしたち','watashitachi'],['wy','あなたたち','anatatachi'],['oni','かれら','karera'],['one','かのじょたち','kanojotachi']];const z=shuf(Z).slice(0,4);
+  return{title:'Przetłumacz na japoński zaimki osobowe',q:'',fields:z.map(([p,j,r])=>F(p,jpOk([j,r]),`${j} (${r})`)),ans:z.map(([p,j])=>p+' — '+j).join(', ')}},
+ ()=>({title:'Jak wygląda podstawowa konstrukcja zdania?',q:'Uzupełnij schemat: [temat] ＿＿ [informacja] ＿＿。 i dopisz, jak zrobić z niego pytanie.',fields:[F('partykuła po temacie',jpOk(['は','wa']),'は (wa)'),F('orzeczenie na końcu',jpOk(['です','desu']),'です (desu)'),F('na końcu pytania dodajemy',jpOk(['か','ka']),'か (ka)')],ans:'A は B です。 / A は B ですか。'}),
+ ()=>{const SUB=[['watashi','Ja','jestem','nie jestem','Czy jestem',0,0],['anata','Ty','jesteś','nie jesteś','Czy jesteś',0,0],['kare','On','jest','nie jest','Czy on jest',0,0],['kanojo','Ona','jest','nie jest','Czy ona jest',0,1],['watashitachi','My','jesteśmy','nie jesteśmy','Czy jesteśmy',1,0],['anatatachi','Wy','jesteście','nie jesteście','Czy jesteście',1,0],['karera','Oni','są','nie są','Czy oni są',1,0],['kanojotachi','One','są','nie są','Czy one są',1,1]];
+  const PRO=[['shōgakusei','uczniem szkoły podstawowej','uczniami szkoły podstawowej'],['chūgakusei','uczniem gimnazjum','uczniami gimnazjum'],['kōkōsei','uczniem liceum','uczniami liceum'],['daigakusei','studentem','studentami','studentką','studentkami'],['isha','lekarzem','lekarzami'],['bengoshi','adwokatem','adwokatami'],['sensei','nauczycielem','nauczycielami'],['kaishain','pracownikiem firmy','pracownikami firmy']];
+  const [sr,sp,v,,,pl,fem]=R(SUB),[pr,s1,s2,f1,f2]=R(PRO);const sw=W(sr),pw=W(pr);const noun=pl?(fem&&f2?f2:s2):(fem&&f1?f1:s1);const base=`${sp} ${v} ${noun}.`;
+  const J=toHira(sw.j)+'は '+toHira(pw.j),Rr=`${sw.r} wa ${pw.r}`;const ng=[['ではありません','dewa arimasen'],['じゃありません','ja arimasen'],['じゃないです','ja nai desu']];
+  return{title:'Twierdzenie, pytanie, przeczenie, przeczenie + pytanie',q:`Zapisz zdanie w czterech formach: <b>${esc(base)}</b>`,fields:[F('twierdzenie',jpOk([J+'です',Rr+' desu']),`${J}です`),F('pytanie',jpOk([J+'ですか',Rr+' desu ka']),`${J}ですか`),F('przeczenie',jpOk(...ng.map(n=>[J+n[0],Rr+' '+n[1]])),`${J}ではありません`),F('przeczenie + pytanie',jpOk(...ng.map(n=>[J+n[0]+'か',Rr+' '+n[1]+' ka'])),`${J}ではありませんか`)],ans:`${J}です / ですか / ではありません / ではありませんか`}},
+ ()=>({title:'Jak powiesz po japońsku?',q:'',fields:[F('Tak, zgadza się.',jpOk(['はい、そうです','hai, sō desu'],['そうです','sō desu']),'はい、そうです (Hai, sō desu)'),F('Nie, jest inaczej.',jpOk(['いいえ、ちがいます','iie, chigaimasu'],['ちがいます','chigaimasu']),'いいえ、ちがいます (Iie, chigaimasu)')],ans:'はい、そうです / いいえ、ちがいます'}),
+ ()=>({title:'Jakie mamy dwa sposoby na pytanie „Jakiej narodowości jesteś?”',q:'',set:1,fields:[F('',jpOk(['なにじんですか','nanijin desu ka'],['なにじん','nanijin']),'なにじんですか (Nanijin desu ka)'),F('',jpOk(['どこのくにのひとですか','doko no kuni no hito desu ka'],['どこのくにのひと','doko no kuni no hito']),'どこの くにの ひとですか (Doko no kuni no hito desu ka)')],ans:'なにじんですか / どこの くにの ひとですか'}),
+ ()=>{const Q=[['どこ',['gdzie']],['どこの',['skad','z jakiego kraju','z jakiego miejsca','z ktorego miejsca','gdzie','czyj']],['だれ',['kto']],['だれの',['czyj','czyja','czyje','czyi','kogo']],['なに・なん',['co']],['なんの',['jaki','jaka','jakie','czego','o czym','z czego','czym']],['どれ',['ktory','ktora','ktore','ktory z nich','ktora z nich','ktore z nich']]];const z=shuf(Q).slice(0,4);
+  return{title:'Przetłumacz na polski zaimki pytające',q:'',fields:z.map(([j,a])=>F(j,plOk(...a),a[0],1)),ans:z.map(([j,a])=>j+' — '+a[0]).join(', ')}},
+ ()=>{const N=R([['たなかさん','Tanaka-san','pana Tanaki'],['ともだち','tomodachi','kolegi'],['わたし','watashi','']]),O=R([['いす','isu','krzesło','moje'],['かさ','kasa','parasol','mój'],['かばん','kaban','torba','moja'],['ほん','hon','książka','moja']]);const pl=N[2]?`To jest ${O[2]} ${N[2]}.`:`To jest ${O[3]} ${O[2]}.`;
+  return{title:'Partykuła przynależności の',q:`Przetłumacz na japoński na dwa sposoby: <b>${esc(pl)}</b>`,fields:[F('これは … の … です',jpOk([`これは${N[0]}の${O[0]}です`,`kore wa ${N[1]} no ${O[1]} desu`]),`これは ${N[0]}の ${O[0]}です`),F('この … は … のです',jpOk([`この${O[0]}は${N[0]}のです`,`kono ${O[1]} wa ${N[1]} no desu`]),`この ${O[0]}は ${N[0]}のです`)],ans:`これは ${N[0]}の ${O[0]}です / この ${O[0]}は ${N[0]}のです`}}];
+function scoreMulti(t,vals){const res=t.fields.map(()=>false);if(t.set){const used=new Set();t.fields.forEach((f,fi)=>{for(let i=0;i<vals.length;i++){if(used.has(i))continue;if(String(vals[i]||'').trim()&&f.chk(vals[i])){used.add(i);res[fi]=true;break}}})}else t.fields.forEach((f,i)=>res[i]=!!String(vals[i]||'').trim()&&f.chk(vals[i]));return res}
+
 const tagPart=(g,p)=>()=>{const t=g();t.title=`${p} · ${t.title}`;return t};
 const examList=()=>[...shuf(EXAM_ABC).slice(0,12).map(g=>tagPart(g,'Część I: test')),...shuf(EXAM_OPEN).map(g=>tagPart(g,'Część II: odpowiedź otwarta'))];
 
@@ -1594,7 +1619,7 @@ const top=document.getElementById('top');
 
 /* ===== Nowości (changelog) — najnowsze na górze; nowy wpis = nowe, unikalne id ===== */
 const CHANGELOG=[
-{id:'2026-12-20-egzamin',d:'2026-12-20',t:'Egzamin próbny jako arkusz na 30 minut',i:['Cały test jest na jednej „kartce”: zaznaczasz A–D i wpisujesz odpowiedzi, zegar odlicza 30 minut, a na koniec oddajesz całość i widzisz punkty oraz poprawki przy każdym zadaniu.','Część I: 12 pytań ABCD, w tym 1–2 z teorii, uzupełnianie dialogów, tłumaczenia w obie strony, przeczenia, czytanie hiragany i poprawny zapis (っ, długie samogłoski).','Część II: 6 zadań otwartych w rōmaji albo hiraganie, zawsze z tłumaczeniem zdania i zdaniem „Jestem studentem PJATK” (Watashi wa Pōrando Nihon Jōhō Kōka Daigaku no gakusei desu).','Jak na prawdziwym teście jest sam tekst, bez zadań ze słuchu. Hiraganę możesz też pisać palcem (✍), a arkusz wydrukować (🖨).']},
+{id:'2026-12-20-egzamin',d:'2026-12-20',t:'Egzamin próbny jako arkusz na 30 minut',i:['Cały test jest na jednej „kartce”: zaznaczasz A–D i wpisujesz odpowiedzi, zegar odlicza 30 minut, a na koniec oddajesz całość i widzisz punkty oraz poprawki przy każdym zadaniu.','Część I: 12 pytań ABCD: dialogi, tłumaczenia w obie strony, partykuły, przeczenia, słówka, znaki i poprawny zapis (っ, długie samogłoski).','Część II: 6 zadań otwartych w rōmaji albo hiraganie, zawsze z tłumaczeniem zdania i zdaniem „Jestem studentem PJATK” (Watashi wa Pōrando Nihon Jōhō Kōka Daigaku no gakusei desu).','Część III: 2 zadania z teorii jak na kartce z ćwiczeniami do egzaminu, np. przedstaw się w 3 zdaniach, zaimki osobowe, 4 formy zdania, zwroty, zaimki pytające, partykuła の. Punkt jest dzielony na pola.','Jak na prawdziwym teście jest sam tekst, bez zadań ze słuchu. Hiraganę możesz też pisać palcem (✍), a arkusz wydrukować (🖨).']},
 {id:'2026-12-09-nowosci',d:'2026-12-09',t:'Zakładka „Nowości”',i:['Tu zobaczysz ostatnie zmiany w aplikacji.','Czerwona plakietka pokazuje, ile zmian jeszcze nie przeczytałeś.']},
 {id:'2026-12-08-liczniki',d:'2026-12-08',t:'Dwa liczniki terminów',i:['W nagłówku są teraz dwa liczniki: dni do zerówki (22.12.2026) i dni do testu (19.01.2027).','Daty są ustalone na stałe, więc zniknęło ich ustawianie.']},
 {id:'2026-12-08-pisanie',d:'2026-12-08',t:'Pisanie znaków od nowa',i:['Nowe moduły „Pisanie hiragany” i „Pisanie katakany”: nowy znak najpierw obrysowujesz po szarym wzorze, potem piszesz go z pamięci.','Animacja kolejności kresek z numerami. Działa też przy wyłączonych animacjach w systemie.','Nowe sprawdzanie rysunku: liczą się kształt, liczba, kolejność i kierunek kresek. Rysunek porównywany jest ze wszystkimi znakami, więc inny znak nie przejdzie. Zobaczysz za to, który znak przypomina.','Kanji w Dodatkach: dotknij znaku, żeby zobaczyć kolejność kresek.']},
@@ -1612,7 +1637,7 @@ function news(){top.style.display='none';const v=new Set(seenLog());const fd=ds=
  store.set('seenLog',CHANGELOG.map(c=>c.id));app.querySelector('#back').onclick=home;window.scrollTo(0,0)}
 function home(){top.style.display='';header();st.vgroup='';
  app.innerHTML=`<div class="home">
- <div class="cta"><button id="bDaily">Trening dnia<small>15 zadań dobranych do słabszych stron</small></button><button id="bExam">Egzamin próbny<small>arkusz: 18 zadań, 30 minut</small></button></div>
+ <div class="cta"><button id="bDaily">Trening dnia<small>15 zadań dobranych do słabszych stron</small></button><button id="bExam">Egzamin próbny<small>arkusz: 20 zadań, 30 minut</small></button></div>
  ${(()=>{const n=unread();return`<button class="newsb" id="bNews"><span>📣 Nowości w aplikacji</span>${n?`<span class="badge" aria-label="${n} nieprzeczytanych">${n>9?'9+':n}</span>`:'<small>wszystko przeczytane</small>'}</button>`})()}
  <p class="sec">Moduły</p>
  <div class="mods">${MODS.map(m=>{const p=Math.round(mastery(m.id)*100);return`<button class="mod" data-m="${m.id}"><span class="g kf">${m.g}</span><b>${m.n}</b><small>${m.d}</small><span class="mb"><i style="width:${p}%"></i></span><small>${p}% opanowane</small></button>`}).join('')}</div>
@@ -1696,27 +1721,33 @@ function finish(ok,extra){const t=ses.task;if(ses.answered)return;ses.answered=t
 function rChoice(t){const a=app.querySelector('#area');a.innerHTML=`<div class="opts ${t.g2?'g2':''}">${t.opts.map((o,i)=>`<button class="opt ${t.big?'big':''}" data-i="${i}">${o.h}</button>`).join('')}</div>`;act(`<button disabled>Wybierz odpowiedź</button>`);
  a.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ses.answered)return;const o=t.opts[+b.dataset.i];a.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(t.opts[i].ok)x.classList.add('ok')});if(!o.ok)b.classList.add('bad');finish(o.ok)})}
 
+
 /* --- arkusz egzaminu (jak kartka A4), 30 minut --- */
 let SHT=null;
+const fmtP=x=>String(Math.round(x*100)/100).replace('.',',');
 const stripHint=q=>q.replace(/<small class="mute" style="display:block">Odpowiedz w rōmaji[^<]*<\/small>/,'');
 const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-function examSheet(){top.style.display='none';if(SHT&&SHT.iv)clearInterval(SHT.iv);const md=st.mode;st.mode='kana';let tasks;try{tasks=buildSheet()}finally{st.mode=md} /* jak na kartce: bez rōmaji pod japońskim tekstem */SHT={tasks,ans:{},t0:Date.now(),done:false,warned:false,iv:null};const L='ABCD';let n=0;
+function examSheet(){top.style.display='none';if(SHT&&SHT.iv)clearInterval(SHT.iv);const md=st.mode;st.mode='kana';let tasks;try{tasks=buildSheet()}finally{st.mode=md} /* jak na kartce: bez rōmaji pod japońskim tekstem */
+SHT={tasks,ans:{},t0:Date.now(),done:false,warned:false,iv:null};const L='ABCD';let n=0;
  const qHtml=(t,i)=>{n++;if(t.kind==='choice')return`<div class="qq" data-i="${i}"><div class="qn">${n}.</div><div class="qb"><div class="qt">${esc(t.title)}</div><div class="qc">${t.q}</div><ol class="abcd">${t.opts.map((o,k)=>`<li><button data-i="${i}" data-k="${k}"><span class="circ">${L[k]}</span><span class="oh">${o.h}</span></button></li>`).join('')}</ol><div class="qres"></div></div></div>`;
+  if(t.kind==='multi')return`<div class="qq" data-i="${i}"><div class="qn">${n}.</div><div class="qb"><div class="qt2">${esc(t.title)}</div>${t.q?`<div class="qc">${t.q}</div>`:''}<div class="mf">${t.fields.map((f,k)=>`<div class="mrow"><span class="mlab kf">${f.lab?esc(f.lab):(k+1)+'.'}</span><div class="line"><input class="oin" data-i="${i}" data-f="${k}" ${f.pl?'lang="pl" placeholder="po polsku"':'lang="ja" placeholder="rōmaji albo ひらがな"'} autocomplete="off" autocapitalize="off" spellcheck="false">${f.pl?'':`<button class="hw" data-i="${i}" data-f="${k}" aria-label="Pisz hiraganą palcem">✍</button>`}</div><div class="fres"></div></div>`).join('')}</div><div class="qres"></div></div></div>`;
   return`<div class="qq" data-i="${i}"><div class="qn">${n}.</div><div class="qb"><div class="qt">${esc(t.title)}</div><div class="qc">${stripHint(t.q)}</div><div class="line"><input class="oin" data-i="${i}" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="rōmaji albo ひらがな"><button class="hw" data-i="${i}" title="Pisz hiraganą palcem" aria-label="Pisz hiraganą palcem">✍</button></div><div class="qres"></div></div></div>`};
- const p1=tasks.map((t,i)=>t.part===1?qHtml(t,i):'').join(''),p2=tasks.map((t,i)=>t.part===2?qHtml(t,i):'').join('');
+ const p1=tasks.map((t,i)=>t.part===1?qHtml(t,i):'').join(''),p2=tasks.map((t,i)=>t.part===2?qHtml(t,i):'').join(''),p3=tasks.map((t,i)=>t.part===3?qHtml(t,i):'').join('');
  app.innerHTML=`<div class="shbar"><button class="x" id="back" aria-label="Przerwij">×</button><b id="clock" class="clock">⏱ ${mmss(SHEET_MIN*60)}</b><button id="prt" class="sec2">🖨</button><button id="sub1">Oddaj</button></div>
  <div class="a4" id="a4"><div class="ahead"><div><b class="atitle">Egzamin próbny — język japoński</b><br><small>Polsko-Japońska Akademia Technik Komputerowych · czas: ${SHEET_MIN} minut</small></div><div class="apts">Punkty: <b id="pts">____</b> / ${tasks.length}</div></div>
  <label class="aname">Imię i nazwisko: <input id="nm" autocomplete="off"></label><div id="sum"></div>
  <h3 class="apart">Część I. Zadania zamknięte <small>— zaznacz jedną odpowiedź (1 pkt)</small></h3>${p1}
  <h3 class="apart">Część II. Zadania otwarte <small>— odpowiedz w rōmaji albo hiraganą, bez kanji i katakany; słowa obce też zapisz hiraganą (1 pkt)</small></h3>${p2}
+ <h3 class="apart">Część III. Teoria <small>— jak na kartce z ćwiczeniami; punkt dzielony na pola (np. 3 z 4 pól = 0,75 pkt)</small></h3>${p3}
  <div id="warn" class="warn" hidden></div><button id="sub2" class="xgo" style="background:var(--ai);border-color:var(--ai);margin-top:18px">Oddaj test</button></div>
  <div id="hwp" class="hwp" hidden><div class="hwh"><b>Pisz hiraganą — jeden znak naraz</b><button id="hwx" aria-label="Zamknij">×</button></div><div class="padrow"><div class="cv pcv"><canvas id="pc"></canvas></div><div class="pside"><div id="cand" class="cand"></div></div></div><div class="kpad">${['っ','ゃ','ゅ','ょ','ー','　'].map(c=>`<button data-ins="${c}" class="kf">${c==='　'?'spacja':c}</button>`).join('')}<button id="pu">↶ kreska</button><button id="pc0">wyczyść</button><button id="bs">⌫</button></div></div>`;
  const A=app.querySelector('#a4');
  A.querySelectorAll('.abcd button').forEach(b=>b.onclick=()=>{if(SHT.done)return;const i=+b.dataset.i;SHT.ans[i]=+b.dataset.k;A.querySelectorAll(`.abcd button[data-i="${i}"]`).forEach(x=>x.classList.toggle('sel',x===b))});
- A.querySelectorAll('.oin').forEach(inp=>inp.oninput=()=>{SHT.ans[+inp.dataset.i]=inp.value});
+ const store1=inp=>{const i=+inp.dataset.i;if(inp.dataset.f!==undefined){(SHT.ans[i]=SHT.ans[i]||[])[+inp.dataset.f]=inp.value}else SHT.ans[i]=inp.value};
+ A.querySelectorAll('.oin').forEach(inp=>inp.oninput=()=>store1(inp));
  /* pisanie palcem */
  const hwp=app.querySelector('#hwp');let target=null,strokes=[],cur=null,ctx=null;const HP=KANA.h.filter(x=>!x.y).map(x=>x.c);const cv=hwp.querySelector('#pc');
- const ins=c=>{if(!target||SHT.done)return;target.value+=c;SHT.ans[+target.dataset.i]=target.value};
+ const ins=c=>{if(!target||SHT.done)return;target.value+=c;store1(target)};
  const redraw=()=>{ctx.clearRect(0,0,220,220);for(const s of strokes){ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);for(const p of s)ctx.lineTo(p[0],p[1]);ctx.stroke()}};
  const guess=()=>{const box=hwp.querySelector('#cand');if(!strokes.length){box.innerHTML='<small class="mute">Narysuj znak — tu pojawią się propozycje.</small>';return}const r=recog(strokes,HP[0],HP,false);const list=[...new Set([r.best,...r.cand.map(c=>c.ch)])].slice(0,4);
   box.innerHTML=list.map((c,i)=>`<button data-c="${c}" class="kf${i?'':' top'}">${c}</button>`).join('')+'<small class="mute">dotknij, aby dopisać</small>';box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ins(b.dataset.c);strokes=[];redraw();guess()})};
@@ -1725,28 +1756,33 @@ function examSheet(){top.style.display='none';if(SHT&&SHT.iv)clearInterval(SHT.i
   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur)};
   cv.onpointermove=e=>{if(!cur)return;const p=pos(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<2)return;cur.push(p);ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(p[0],p[1]);ctx.stroke()};
   cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;cur=null;redraw();guess()}};
- A.querySelectorAll('.hw').forEach(b=>b.onclick=()=>{if(SHT.done)return;target=A.querySelector(`.oin[data-i="${b.dataset.i}"]`);A.querySelectorAll('.oin').forEach(x=>x.classList.toggle('tgt',x===target));hwp.hidden=false;initPad();strokes=[];redraw();guess()});
+ A.querySelectorAll('.hw').forEach(b=>b.onclick=()=>{if(SHT.done)return;target=A.querySelector(b.dataset.f!==undefined?`.oin[data-i="${b.dataset.i}"][data-f="${b.dataset.f}"]`:`.oin[data-i="${b.dataset.i}"]`);A.querySelectorAll('.oin').forEach(x=>x.classList.toggle('tgt',x===target));hwp.hidden=false;initPad();strokes=[];redraw();guess()});
  hwp.querySelector('#hwx').onclick=()=>{hwp.hidden=true;A.querySelectorAll('.oin').forEach(x=>x.classList.remove('tgt'))};
  hwp.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>ins(b.dataset.ins==='　'?' ':b.dataset.ins));
- hwp.querySelector('#bs').onclick=()=>{if(!target||SHT.done)return;target.value=Array.from(target.value).slice(0,-1).join('');SHT.ans[+target.dataset.i]=target.value};
+ hwp.querySelector('#bs').onclick=()=>{if(!target||SHT.done)return;target.value=Array.from(target.value).slice(0,-1).join('');store1(target)};
  hwp.querySelector('#pu').onclick=()=>{strokes.pop();redraw();guess()};hwp.querySelector('#pc0').onclick=()=>{strokes=[];redraw();guess()};
  /* zegar i oddawanie */
  const clock=app.querySelector('#clock');const left=()=>Math.max(0,SHEET_MIN*60-Math.floor((Date.now()-SHT.t0)/1000));
  SHT.iv=setInterval(()=>{if(!document.body.contains(clock)){clearInterval(SHT.iv);return}const l=left();clock.textContent='⏱ '+mmss(l);clock.classList.toggle('low',l<=300);if(l<=0)submit(true)},1000);
- const submit=force=>{if(SHT.done)return;const miss=tasks.filter((t,i)=>SHT.ans[i]===undefined||String(SHT.ans[i]).trim()==='').length;const w=app.querySelector('#warn');
+ const submit=force=>{if(SHT.done)return;const filled=x=>Array.isArray(x)?x.some(v=>String(v||'').trim()):x!==undefined&&String(x).trim()!=='';const miss=tasks.filter((t,i)=>!filled(SHT.ans[i])).length;const w=app.querySelector('#warn');
   if(miss&&!force&&!SHT.warned){SHT.warned=true;w.hidden=false;w.textContent=`Bez odpowiedzi: ${miss} ${miss===1?'zadanie':miss<5?'zadania':'zadań'}. Kliknij „Oddaj” jeszcze raz, żeby oddać test.`;w.scrollIntoView({block:'center',behavior:'smooth'});return}
-  SHT.done=true;clearInterval(SHT.iv);hwp.hidden=true;w.hidden=true;let ok=0;const used=Math.min(SHEET_MIN*60,Math.floor((Date.now()-SHT.t0)/1000));
+  SHT.done=true;clearInterval(SHT.iv);hwp.hidden=true;w.hidden=true;let ok=0,pts=0;const used=Math.min(SHEET_MIN*60,Math.floor((Date.now()-SHT.t0)/1000));
   tasks.forEach((t,i)=>{const box=A.querySelector(`.qq[data-i="${i}"]`),res=box.querySelector('.qres');let good=false,note='';
    if(t.kind==='choice'){const k=SHT.ans[i];good=k!==undefined&&t.opts[k].ok;box.querySelectorAll('.abcd button').forEach(b=>{const kk=+b.dataset.k;b.disabled=true;if(t.opts[kk].ok)b.classList.add('right');else if(kk===k)b.classList.add('wrong')})}
+   else if(t.kind==='multi'){const vals=t.fields.map((f,k)=>(SHT.ans[i]||[])[k]||'');const r=scoreMulti(t,vals);const nOk=r.filter(Boolean).length;good=nOk===r.length;t.pts=nOk/r.length;
+    box.querySelectorAll('.oin').forEach(x=>x.disabled=true);box.querySelectorAll('.mrow').forEach((row,k)=>{const fr=row.querySelector('.fres');if(t.set){fr.textContent=''}else{row.classList.add(r[k]?'fok':'fbad');fr.innerHTML=r[k]?'✓':`✗ ${esc(t.fields[k].ans)}`}});
+    if(t.set){note=`Poprawne: ${nOk} z ${r.length}. `+(good?'':'Wzór: '+t.fields.map(f=>f.ans).join(' · ')+'. ')}}
    else{const v=String(SHT.ans[i]||'');const g=v.trim()?gradeOpen(v,t.answers):0;good=g>0;if(g===1)note='Zaliczone, ale uważaj na długie samogłoski / pisownię. ';if(!g&&/[一-龯]/.test(v))note='Pisz hiraganą lub rōmaji, bez kanji. ';box.querySelector('.oin').disabled=true}
-   bump(t.keys,good);acc(t.cat,good);if(good)ok++;box.classList.add(good?'ok':'bad');res.innerHTML=`<b>${good?'✓ 1 pkt':'✗ 0 pkt'}</b> ${esc(note)}${good&&!note?'':`<span>Poprawnie: ${esc(t.ans)}</span>`}`});
-  const d=todayS();if(!DAYS.includes(d))DAYS.push(d);saveAll();const p=Math.round(ok/tasks.length*100);
-  app.querySelector('#pts').textContent=ok;const verdict=p>=90?'Bardzo dobrze — jesteś gotowy!':p>=75?'Dobrze, jeszcze trochę powtórek.':p>=60?'Zdane na styk. Przejrzyj błędy poniżej.':'Na razie za mało. Przejrzyj błędy i rób codzienny trening.';
-  app.querySelector('#sum').innerHTML=`<div class="asum ${p>=60?'ok':'bad'}"><b>${ok} / ${tasks.length} pkt · ${p}%</b><span>${verdict}</span><small>Czas: ${mmss(used)}${force&&left()<=0?' (koniec czasu — test oddany automatycznie)':''}</small><div class="row" style="margin-top:8px"><button id="again2">Nowy arkusz</button><button id="menu2" class="sec2">Menu</button></div></div>`;
+   const p=t.kind==='multi'?t.pts:good?1:0;pts+=p;bump(t.keys,p>=.5);acc(t.cat,p>=.5);if(good)ok++;const ps=p===1?'1 pkt':p===0?'0 pkt':fmtP(p)+' pkt';box.classList.add(p===1?'ok':p>0?'half':'bad');
+   res.innerHTML=t.kind==='multi'?`<b>${p===1?'✓':p>0?'◐':'✗'} ${ps}</b> ${esc(note)}`:`<b>${good?'✓ 1 pkt':'✗ 0 pkt'}</b> ${esc(note)}${good&&!note?'':`<span>Poprawnie: ${esc(t.ans)}</span>`}`});
+  const d=todayS();if(!DAYS.includes(d))DAYS.push(d);saveAll();const p=Math.round(pts/tasks.length*100);
+  app.querySelector('#pts').textContent=fmtP(pts);const verdict=p>=90?'Bardzo dobrze — jesteś gotowy!':p>=75?'Dobrze, jeszcze trochę powtórek.':p>=60?'Zdane na styk. Przejrzyj błędy poniżej.':'Na razie za mało. Przejrzyj błędy i rób codzienny trening.';
+  app.querySelector('#sum').innerHTML=`<div class="asum ${p>=60?'ok':'bad'}"><b>${fmtP(pts)} / ${tasks.length} pkt · ${p}%</b><span>${verdict}</span><small>Czas: ${mmss(used)}${force&&left()<=0?' (koniec czasu — test oddany automatycznie)':''}</small><div class="row" style="margin-top:8px"><button id="again2">Nowy arkusz</button><button id="menu2" class="sec2">Menu</button></div></div>`;
   app.querySelector('#again2').onclick=examSheet;app.querySelector('#menu2').onclick=home;app.querySelector('#sub1').disabled=true;app.querySelector('#sub2').hidden=true;window.scrollTo({top:0,behavior:'smooth'})};
  app.querySelector('#sub1').onclick=()=>submit(false);app.querySelector('#sub2').onclick=()=>submit(false);
  app.querySelector('#prt').onclick=()=>window.print();
  const bk=app.querySelector('#back');bk.onclick=()=>{if(!SHT.done&&Object.keys(SHT.ans).length&&!bk.dataset.w){bk.dataset.w=1;bk.textContent='?';bk.title='Kliknij jeszcze raz, żeby przerwać (odpowiedzi przepadną)';setTimeout(()=>{bk.textContent='×';delete bk.dataset.w},2500);return}clearInterval(SHT.iv);home()};window.scrollTo(0,0)}
+
 /* --- pole odpowiedzi otwartej + pisanie hiragany palcem --- */
 function rOpen(t){const a=app.querySelector('#area');
  a.innerHTML=`<input id="inp" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="rōmaji albo ひらがな" style="margin-top:14px;font-size:22px;text-align:center">
